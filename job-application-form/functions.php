@@ -40,11 +40,6 @@ function upload_folder()
     return $folder;
 }
 
-function data_is_temporary()
-{
-    return !is_writable(__DIR__ . "/data");
-}
-
 // read all applications from the file
 function get_applications()
 {
