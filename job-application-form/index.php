@@ -149,7 +149,8 @@ function checked($value, $current)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Job Application Form</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <!-- css is added straight into the page so it loads on every server -->
+    <style><?php include __DIR__ . "/style.css"; ?></style>
 </head>
 <body>
 
