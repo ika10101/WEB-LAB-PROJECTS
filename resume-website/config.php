@@ -11,7 +11,7 @@
 const MESSAGES_PASSWORD = 'change-me';
 
 $profile = [
-    'name'     => 'Your Name',
+    'name'     => 'Rishika Debnath',
     'title'    => 'Computer Science Student · Web Developer',
     'location' => 'Your City, India',
     'email'    => 'you@example.com',

@@ -28,6 +28,23 @@ php -S localhost:8000
 ```
 Then open http://localhost:8000.
 
+## Deploy on Vercel
+
+Vercel does not run PHP by default (it just downloads the `.php` file). This repo includes the setup that fixes that:
+
+- `vercel.json` turns on the community PHP runtime (`vercel-php`) and sends every request to `api/index.php`
+- `api/index.php` is a small router: it runs the right PHP page and serves CSS and images, and it blocks private files (`config.php`, `lib.php`, `data/`, and so on)
+
+Steps:
+1. On https://vercel.com/new, import the `WEB-LAB-PROJECTS` repository.
+2. Leave **Root Directory** empty (the repository root, where `vercel.json` is). Framework preset: **Other**. Leave the build and output settings empty.
+3. Deploy. Your links will be `https://<project>.vercel.app/`, `/resume-website/` and `/job-application-form/`.
+4. (Recommended) In Project → Settings → Environment Variables, add `APP_SECRET` with any long random text, then redeploy.
+
+**Important:** Vercel servers cannot save files permanently. On Vercel, the forms still work, but contact messages, applications and uploaded resumes are kept only temporarily and may disappear. The admin pages show a warning when this happens. To keep the data, run it on XAMPP or a normal PHP host.
+
+To test the Vercel router on your computer: `php -S localhost:8000 api/index.php`.
+
 ## Put it online (any PHP host)
 Upload the folder contents to the host's `public_html` / `htdocs` with its File Manager or FTP. Nothing else is needed. Make sure the `data` folders are writable (permission 755 or 775).
 
@@ -56,7 +73,7 @@ Features:
 - All input types: text, email, tel, date, number, URL, select, radio, checkbox, textarea and **file upload**
 - **Server-side validation in PHP**, with error messages beside each field and the values you typed kept after an error. Checks include: age 18+, start date not in the past, phone, email and URL formats, minimum lengths, at least one skill, and a declaration that must be ticked.
 - Resume upload: PDF, DOC or DOCX, up to 2 MB. The file type is checked and the file is stored under a random private name.
-- CSRF protection, a spam-bot honeypot, and Post/Redirect/Get, so refreshing the page doesn't submit twice
+- CSRF protection and a spam-bot honeypot. Logins and form tokens use signed cookies instead of PHP sessions, so they work on any server, Vercel included.
 - A success page with a reference number and a summary
 - **Admin panel (`admin.php`)**, protected by a password:
   - totals per status

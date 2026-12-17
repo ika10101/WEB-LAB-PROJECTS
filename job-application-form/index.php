@@ -1,22 +1,17 @@
 <?php
-session_start();
 require __DIR__ . '/lib.php';
-
-if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 
 $errors = [];
 $v = [];            // values to re-fill the form with after an error
 $success = null;    // the saved application, after a successful submit
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
-        $errors['form'] = 'Your session expired. Please submit the form again.';
+    if (!csrf_ok($_POST['csrf'] ?? null, $secret)) {
+        $errors['form'] = 'This form expired. Please submit it again.';
         $v = $_POST;
     } elseif (!empty($_POST['website'])) {
         // Honeypot filled in: a bot. Show success, save nothing.
-        $_SESSION['last_app'] = ['reference' => make_reference(), 'first_name' => '', 'last_name' => '', 'bot' => true];
-        header('Location: index.php?done=1');
-        exit;
+        $success = ['reference' => make_reference(), 'first_name' => '', 'last_name' => '', 'bot' => true];
     } elseif (empty($_POST) && empty($_FILES)) {
         // PHP drops the whole request if it is bigger than post_max_size.
         $errors['form'] = 'The upload was too large. Please attach a smaller resume.';
@@ -37,22 +32,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $app['resume_stored']   = $stored;
                 $app['status']          = 'New';
                 if (save_application($app)) {
-                    $_SESSION['last_app'] = $app;
-                    $_SESSION['csrf'] = bin2hex(random_bytes(16));
-                    header('Location: index.php?done=1');   // Post/Redirect/Get
-                    exit;
+                    $success = $app;
+                } else {
+                    @unlink(UPLOAD_DIR . '/' . $stored);
+                    $errors['form'] = 'Could not save your application. Please try again.';
                 }
-                @unlink(UPLOAD_DIR . '/' . $stored);
-                $errors['form'] = 'Could not save your application. Please try again.';
             }
         }
     }
     if ($errors && !isset($errors['form'])) $errors['form'] = 'Please fix the highlighted fields below.';
 }
 
-if (isset($_GET['done']) && !empty($_SESSION['last_app'])) {
-    $success = $_SESSION['last_app'];
-}
 
 // ---------- Small template helpers ----------
 function val($k, $default = '') { global $v; return h($v[$k] ?? $default); }
@@ -130,7 +120,7 @@ $maxDob = date('Y-m-d', strtotime('-18 years'));
   <?php endif; ?>
 
   <form method="post" enctype="multipart/form-data" action="index.php">
-    <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+    <input type="hidden" name="csrf" value="<?= h(csrf_token($secret)) ?>">
     <input type="hidden" name="MAX_FILE_SIZE" value="<?= MAX_RESUME_BYTES ?>">
     <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 

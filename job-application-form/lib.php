@@ -1,9 +1,12 @@
 <?php
 // Shared helpers: escaping, file storage and validation.
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
 
-const DATA_FILE  = __DIR__ . '/data/applications.php';
-const UPLOAD_DIR = __DIR__ . '/data/uploads';
+define('DATA_DIR', data_dir(__DIR__, 'job-application-data'));
+define('DATA_FILE', DATA_DIR . '/applications.php');
+define('UPLOAD_DIR', DATA_DIR . '/uploads');
+$secret = app_secret(ADMIN_PASSWORD);
 
 // Column order used in the data file and CSV export
 const COLUMNS = [

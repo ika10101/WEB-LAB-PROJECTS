@@ -1,10 +1,11 @@
 <?php
-session_start();
 require __DIR__ . '/config.php';
+require __DIR__ . '/security.php';
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
-const MESSAGES_FILE = __DIR__ . '/data/messages.php';
+$secret = app_secret(MESSAGES_PASSWORD);
+define('MESSAGES_FILE', data_dir(__DIR__, 'resume-data') . '/messages.php');
 
 // ---------- Theme (light / dark) remembered in a cookie ----------
 if (isset($_GET['theme']) && in_array($_GET['theme'], ['light', 'dark'], true)) {
@@ -21,7 +22,6 @@ $filter = $_GET['filter'] ?? 'all';
 if ($filter !== 'all' && !in_array($filter, $allTags, true)) { $filter = 'all'; }
 
 // ---------- Contact form ----------
-if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(16)); }
 $errors = [];
 $old = ['name' => '', 'email' => '', 'message' => ''];
 
@@ -30,8 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['email']   = trim($_POST['email'] ?? '');
     $old['message'] = trim($_POST['message'] ?? '');
 
-    if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
-        $errors['form'] = 'Your session expired. Please send the message again.';
+    if (!csrf_ok($_POST['csrf'] ?? null, $secret)) {
+        $errors['form'] = 'This form expired. Please send the message again.';
     } elseif (!empty($_POST['website'])) {
         // Honeypot filled in: a bot. Pretend success, save nothing.
         header('Location: ?sent=1#contact');
@@ -221,7 +221,7 @@ function link_with(array $params) {
       <p class="alert error-box"><?= h($errors['form']) ?></p>
     <?php endif; ?>
     <form method="post" action="#contact" class="card contact-form">
-      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+      <input type="hidden" name="csrf" value="<?= h(csrf_token($secret)) ?>">
       <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="field">
         <label for="c-name">Name</label>

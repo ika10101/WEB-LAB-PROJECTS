@@ -1,30 +1,27 @@
 <?php
 // Admin page: view, search, update, export and delete applications.
 // Password is ADMIN_PASSWORD in config.php.
-session_start();
 require __DIR__ . '/lib.php';
 
 const STATUSES = ['New', 'Shortlisted', 'Interview', 'Rejected', 'Hired'];
 
-if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 $loginError = '';
 
 // ---------- Login / logout ----------
 if (isset($_GET['logout'])) {
-    unset($_SESSION['admin']);
+    login_clear('job_admin');
     header('Location: admin.php');
     exit;
 }
 if (isset($_POST['password'])) {
     if (hash_equals(ADMIN_PASSWORD, $_POST['password'])) {
-        session_regenerate_id(true);
-        $_SESSION['admin'] = true;
+        login_set('job_admin', $secret);
         header('Location: admin.php');
         exit;
     }
     $loginError = 'Wrong password.';
 }
-$isAdmin = !empty($_SESSION['admin']);
+$isAdmin = login_check('job_admin', $secret);
 
 if ($isAdmin) {
     $apps = load_applications();
@@ -70,22 +67,24 @@ if ($isAdmin) {
 
     // ---------- Change status / delete ----------
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ref'])) {
-        if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) { http_response_code(400); exit('Session expired, go back and try again.'); }
+        if (!csrf_ok($_POST['csrf'] ?? null, $secret)) { http_response_code(400); exit('This page expired, go back and try again.'); }
         $ref = $_POST['ref'];
         foreach ($apps as $i => $a) {
             if ($a['reference'] !== $ref) continue;
             if (isset($_POST['delete'])) {
                 @unlink(UPLOAD_DIR . '/' . basename($a['resume_stored']));
                 unset($apps[$i]);
-                $_SESSION['flash'] = "Deleted application $ref.";
+                $flashMsg = 'deleted';
             } elseif (in_array($_POST['status'] ?? '', STATUSES, true)) {
                 $apps[$i]['status'] = $_POST['status'];
-                $_SESSION['flash'] = "Status of $ref changed to {$_POST['status']}.";
+                $flashMsg = 'updated';
             }
         }
         write_all_applications(array_values($apps));
         $back = $_POST['back'] ?? 'admin.php';
-        header('Location: ' . (str_starts_with($back, 'admin.php') ? $back : 'admin.php'));
+        if (!str_starts_with($back, 'admin.php')) $back = 'admin.php';
+        if (!empty($flashMsg)) $back .= (str_contains($back, '?') ? '&' : '?') . 'msg=' . $flashMsg;
+        header('Location: ' . $back);
         exit;
     }
 
@@ -104,10 +103,10 @@ if ($isAdmin) {
     });
     $view = isset($_GET['view']) ? ($byRef[$_GET['view']] ?? null) : null;
     $counts = array_count_values(array_column($apps, 'status'));
-    $flash = $_SESSION['flash'] ?? '';
-    unset($_SESSION['flash']);
+    $flash = ['deleted' => 'Application deleted.', 'updated' => 'Status updated.'][$_GET['msg'] ?? ''] ?? '';
 }
-$self = 'admin.php' . ($_SERVER['QUERY_STRING'] ? '?' . $_SERVER['QUERY_STRING'] : '');
+$qs = $_GET; unset($qs['msg']);
+$self = 'admin.php' . ($qs ? '?' . http_build_query($qs) : '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -147,6 +146,7 @@ $self = 'admin.php' . ($_SERVER['QUERY_STRING'] ? '?' . $_SERVER['QUERY_STRING']
 <?php elseif ($view): ?>
   <section class="success left">
     <p><a href="admin.php">&larr; All applications</a></p>
+    <?php if ($flash): ?><p class="alert ok"><?= h($flash) ?></p><?php endif; ?>
     <h2><?= h($view['first_name'] . ' ' . $view['last_name']) ?> <span class="badge s-<?= h(strtolower($view['status'])) ?>"><?= h($view['status']) ?></span></h2>
     <p class="muted"><?= h($view['reference']) ?> · submitted <?= h($view['submitted_at']) ?></p>
     <dl class="summary">
@@ -165,7 +165,7 @@ $self = 'admin.php' . ($_SERVER['QUERY_STRING'] ? '?' . $_SERVER['QUERY_STRING']
     <h3>Cover letter</h3>
     <p class="letter"><?= nl2br(h($view['cover_letter'])) ?></p>
     <form method="post" class="inline">
-      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+      <input type="hidden" name="csrf" value="<?= h(csrf_token($secret)) ?>">
       <input type="hidden" name="ref" value="<?= h($view['reference']) ?>">
       <input type="hidden" name="back" value="<?= h($self) ?>">
       <label for="st">Status</label>
@@ -173,7 +173,7 @@ $self = 'admin.php' . ($_SERVER['QUERY_STRING'] ? '?' . $_SERVER['QUERY_STRING']
       <button class="btn" type="submit">Save</button>
     </form>
     <form method="post" class="inline danger-zone">
-      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+      <input type="hidden" name="csrf" value="<?= h(csrf_token($secret)) ?>">
       <input type="hidden" name="ref" value="<?= h($view['reference']) ?>">
       <input type="hidden" name="back" value="admin.php">
       <label><input type="checkbox" name="delete" value="1" required> Yes, delete this application and its resume</label>
@@ -182,6 +182,9 @@ $self = 'admin.php' . ($_SERVER['QUERY_STRING'] ? '?' . $_SERVER['QUERY_STRING']
   </section>
 
 <?php else: ?>
+  <?php if (data_is_temporary(__DIR__)): ?>
+    <p class="alert">This server does not allow saving files (for example Vercel), so applications are kept only temporarily and can disappear. Use XAMPP or a PHP host to keep them permanently.</p>
+  <?php endif; ?>
   <?php if ($flash): ?><p class="alert ok"><?= h($flash) ?></p><?php endif; ?>
   <div class="stat-row">
     <div class="stat"><b><?= count($apps) ?></b><span>Total</span></div>

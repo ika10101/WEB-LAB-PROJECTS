@@ -1,31 +1,32 @@
 <?php
 // Private page to read messages sent through the contact form.
 // Password is MESSAGES_PASSWORD in config.php.
-session_start();
 require __DIR__ . '/config.php';
+require __DIR__ . '/security.php';
+$secret = app_secret(MESSAGES_PASSWORD);
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
-$file = __DIR__ . '/data/messages.php';
+$file = data_dir(__DIR__, 'resume-data') . '/messages.php';
 $error = '';
 
 if (isset($_GET['logout'])) {
-    unset($_SESSION['msg_admin']);
+    login_clear('resume_admin');
     header('Location: messages.php');
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (hash_equals(MESSAGES_PASSWORD, $_POST['password'] ?? '')) {
-        session_regenerate_id(true);
-        $_SESSION['msg_admin'] = true;
+        login_set('resume_admin', $secret);
         header('Location: messages.php');
         exit;
     }
     $error = 'Wrong password.';
 }
 
+$isAdmin = login_check('resume_admin', $secret);
 $messages = [];
-if (!empty($_SESSION['msg_admin']) && is_file($file)) {
+if ($isAdmin && is_file($file)) {
     $fh = fopen($file, 'r');
     fgets($fh); // skip the protection line
     while (($row = fgetcsv($fh, null, ",", "\"", "")) !== false) {
@@ -46,7 +47,7 @@ if (!empty($_SESSION['msg_admin']) && is_file($file)) {
 </head>
 <body>
 <main class="container section">
-  <?php if (empty($_SESSION['msg_admin'])): ?>
+  <?php if (!$isAdmin): ?>
     <h2>Messages – sign in</h2>
     <?php if ($error): ?><p class="alert error-box"><?= h($error) ?></p><?php endif; ?>
     <?php if (MESSAGES_PASSWORD === 'change-me'): ?>
@@ -62,6 +63,9 @@ if (!empty($_SESSION['msg_admin']) && is_file($file)) {
   <?php else: ?>
     <h2>Messages (<?= count($messages) ?>)</h2>
     <p><a href="index.php">&larr; Back to site</a> &middot; <a href="?logout=1">Sign out</a></p>
+    <?php if (data_is_temporary(__DIR__)): ?>
+      <p class="alert">This server does not allow saving files (for example Vercel), so messages are kept only temporarily and can disappear. Use XAMPP or a PHP host to keep them.</p>
+    <?php endif; ?>
     <?php if (!$messages): ?>
       <p class="muted">No messages yet.</p>
     <?php endif; ?>
