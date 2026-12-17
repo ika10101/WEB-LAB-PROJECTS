@@ -1,66 +1,77 @@
 # Web Lab Projects
 
-Two independent websites. Each one deploys on its own to Vercel (or any static host).
+Two websites built with **PHP, HTML and CSS**. They use no JavaScript and need no database.
 
-| Folder | What it is | Tech |
-|---|---|---|
-| `resume-website/` | Personal resume / portfolio site | HTML, CSS, JavaScript (static) |
-| `job-application-form/` | Job application form with a server-side API | HTML, CSS, JavaScript + Vercel serverless function (`api/apply.js`) |
+| Folder | What it is |
+|---|---|
+| `resume-website/` | Personal resume website with a working contact form |
+| `job-application-form/` | Job application form with resume upload, server-side validation and an admin panel |
 
----
-
-## 1. Resume website (`resume-website/`)
-
-**Features:** sticky nav with active-section highlight, mobile menu, dark/light mode (remembered), scroll animations, animated stats and skill bars, project filter, timeline, "Download PDF" (clean print layout), and a validated contact form that opens the visitor's email app.
-
-**Make it yours:** edit the text in `index.html` (name, contact details, about, skills, experience, projects, education). Change `OWNER_EMAIL` at the top of the contact-form section in `script.js` to your email. The sample person "Aanya Sen" is placeholder content.
-
-**Run locally:** just open `index.html` in a browser, or `npx serve resume-website`.
-
-## 2. Job application form (`job-application-form/`)
-
-**Features:**
-- 5 sections: personal details, position, education & skills, resume & cover letter, declaration
-- Text, email, tel, date, number, URL, select, radio, checkbox and textarea inputs
-- Live validation with messages (age 18+, start date not in the past, phone/email/URL formats, min lengths, at least one skill, consent)
-- Progress bar, character counter, draft autosave in the browser, "Clear form"
-- Honeypot field against spam bots
-- `POST /api/apply` validates everything again on the server and returns a reference number
-- Success page with a summary and "Print / save copy"
-- Optional: saves applications to a Supabase table
-- If the API can't be reached (e.g. you opened `index.html` as a file), it saves the application in the browser so the demo still works
-
-**Run locally (with the API):**
-```bash
-cd job-application-form
-node server.js      # needs Node 18+, no npm install required
-# open http://localhost:3001
-```
-
-**Save applications to a database (optional):**
-1. In Supabase > SQL Editor, run `job-application-form/schema.sql`.
-2. In Vercel, add environment variables `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (server-only, never put it in the HTML/JS).
-3. Redeploy. Applications then appear in Supabase > Table Editor > `job_applications`.
-
-Without these variables the form still works: applications are validated and accepted, and show up in Vercel > Project > Logs.
+They run on **localhost** (XAMPP, WAMP, MAMP or PHP's built-in server) and on **any PHP web host** (InfinityFree, 000webhost, Hostinger, cPanel, and so on). The only requirement is PHP 8.0 or newer.
 
 ---
 
-## Deploying to Vercel
+## Run on localhost
 
-Do this **twice**, once per site:
+### Option A: XAMPP (Windows / Mac / Linux)
+1. Install XAMPP from https://www.apachefriends.org and start **Apache**.
+2. Copy this whole folder into `C:\xampp\htdocs\` (Mac: `/Applications/XAMPP/htdocs/`) and name it `WEB-LAB-PROJECTS`.
+3. Open in the browser:
+   - http://localhost/WEB-LAB-PROJECTS/ (landing page)
+   - http://localhost/WEB-LAB-PROJECTS/resume-website/
+   - http://localhost/WEB-LAB-PROJECTS/job-application-form/
 
-1. Push this repo to GitHub.
-2. Go to https://vercel.com/new and import the repository.
-3. Set **Root Directory** to `resume-website` (first project) or `job-application-form` (second project).
-4. Framework preset: **Other**. Leave build command and output directory empty.
-5. Click **Deploy**. You get a URL like `https://your-resume.vercel.app`.
-
-Or with the CLI:
+### Option B: PHP built-in server (if PHP is installed)
 ```bash
-npm i -g vercel
-cd resume-website && vercel --prod
-cd ../job-application-form && vercel --prod
+cd WEB-LAB-PROJECTS
+php -S localhost:8000
 ```
+Then open http://localhost:8000.
 
-Other hosts: the resume site works anywhere static (Netlify, GitHub Pages). The job form's API needs Vercel (or Netlify Functions with a small change); on a pure static host it falls back to saving in the browser.
+## Put it online (any PHP host)
+Upload the folder contents to the host's `public_html` / `htdocs` with its File Manager or FTP. Nothing else is needed. Make sure the `data` folders are writable (permission 755 or 775).
+
+---
+
+## 1. Resume website
+
+**Edit your details in `resume-website/config.php`.** Your name, title, contact links, about text, stats, skills, experience, projects, education and certifications all live in that one file.
+
+**Your photo:** save it as `resume-website/images/profile.jpg`. A square photo of at least 400×400 works best. Until you add one, the page shows your initials.
+
+Features:
+- Responsive layout with a mobile menu (pure CSS)
+- Light / dark mode, remembered with a PHP cookie
+- Project filter buttons (PHP query string)
+- Print-friendly: press Ctrl + P and choose "Save as PDF" to download the resume
+- **Contact form handled by PHP**: validates the input, protects against CSRF and spam bots, and saves the message. It also emails you if the server has mail set up.
+- **`messages.php`**: a password-protected page to read the messages. Set `MESSAGES_PASSWORD` in `config.php`.
+
+## 2. Job application form
+
+Settings (company name, admin password, positions, skills, max upload size) are in `job-application-form/config.php`.
+
+Features:
+- Five sections: personal details, position, education and skills, resume and cover letter, declaration
+- All input types: text, email, tel, date, number, URL, select, radio, checkbox, textarea and **file upload**
+- **Server-side validation in PHP**, with error messages beside each field and the values you typed kept after an error. Checks include: age 18+, start date not in the past, phone, email and URL formats, minimum lengths, at least one skill, and a declaration that must be ticked.
+- Resume upload: PDF, DOC or DOCX, up to 2 MB. The file type is checked and the file is stored under a random private name.
+- CSRF protection, a spam-bot honeypot, and Post/Redirect/Get, so refreshing the page doesn't submit twice
+- A success page with a reference number and a summary
+- **Admin panel (`admin.php`)**, protected by a password:
+  - totals per status
+  - search, and filters by position and status
+  - a full view of each application, including the cover letter
+  - resume download
+  - status changes (New, Shortlisted, Interview, Rejected, Hired)
+  - delete
+  - **Export to CSV** (opens in Excel)
+
+**Change both passwords** (`ADMIN_PASSWORD` and `MESSAGES_PASSWORD`) from `change-me` before putting the sites online.
+
+### Where the data is saved
+- Contact messages: `resume-website/data/messages.php`
+- Applications: `job-application-form/data/applications.php`
+- Resumes: `job-application-form/data/uploads/`
+
+The data files are CSV with a `.php` extension and a first line that blocks browser access, and the `data` folders also include `.htaccess` deny rules. So the data stays private on Apache, on PHP's built-in server and on most hosts. These files are listed in `.gitignore`, so applicants' personal data is never committed.
