@@ -492,15 +492,6 @@ section {
     justify-content: center;
 }
 
-.achievement.highlight {
-    background: linear-gradient(135deg, var(--pink), var(--salmon));
-    border-left-color: var(--rose);
-}
-
-.achievement.highlight p {
-    color: var(--text);
-}
-
 .code-link {
     font-weight: 600;
     text-decoration: none;

@@ -3,6 +3,7 @@
 // All my details are in this array, so I only have to change them here.
 
 $name     = "Rishika Debnath";
+$nickname = "Riri";   // shown as the logo in the navbar
 $role     = "Computer Science Student | Software Development and AI";
 $tagline  = "Exploring software development and AI, motivated by hands-on projects, continuous learning and real-world impact.";
 $email    = "rishika.cse24@cmrit.ac.in";
@@ -97,13 +98,13 @@ $projects = [
     ],
 ];
 
-// achievements and hackathons: title, event, highlight it or not
+// achievements and hackathons: title, event
 $achievements = [
-    ["National Finalist", "PackEdge, Techfest, IIT Bombay", true],
-    ["Participant", "Aarohan, Techfest, IIT Bombay", false],
-    ["Participant", "Smart India Hackathon (SIH) 2026 - NAWI Test Report Automation System", false],
-    ["Participant", "InnovateX and InsightX, NextGen Convergence", false],
-    ["Participant", "CSE Department Hackathon, CMR Institute of Technology", false],
+    ["National Finalist", "PackEdge, Techfest, IIT Bombay"],
+    ["Participant", "Aarohan, Techfest, IIT Bombay"],
+    ["Participant", "Smart India Hackathon (SIH) 2026 - NAWI Test Report Automation System"],
+    ["Participant", "InnovateX and InsightX, NextGen Convergence"],
+    ["Participant", "CSE Department Hackathon, CMR Institute of Technology"],
 ];
 
 // role, organisation, time, what I did (can be left empty)
@@ -195,7 +196,7 @@ foreach (explode(" ", $name) as $word) {
 
 <nav>
     <div class="nav-inner">
-        <a href="#home" class="logo"><?php echo $initials; ?><span>.</span></a>
+        <a href="#home" class="logo"><?php echo $nickname; ?><span>.</span></a>
         <div class="links">
             <a href="#about">About</a>
             <a href="#education">Education</a>
@@ -337,8 +338,8 @@ foreach (explode(" ", $name) as $word) {
         <h2 class="title"><span>05.</span> Achievements &amp; Hackathons</h2>
         <div class="achievements">
             <?php foreach ($achievements as $a) { ?>
-            <div class="achievement<?php echo $a[2] ? " highlight" : ""; ?>">
-                <span class="trophy"><?php echo $a[2] ? "&#9733;" : "&#10022;"; ?></span>
+            <div class="achievement">
+                <span class="trophy">&#10022;</span>
                 <div>
                     <h4><?php echo $a[0]; ?></h4>
                     <p><?php echo $a[1]; ?></p>

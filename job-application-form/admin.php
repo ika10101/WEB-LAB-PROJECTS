@@ -170,9 +170,6 @@ if (is_admin()) {
 
 <?php } else { ?>
 
-    <?php if (data_is_temporary()) { ?>
-        <p class="error-box">Note: this server (like Vercel) can't save files permanently, so applications may disappear after some time.</p>
-    <?php } ?>
 
     <form method="get" class="small-form">
         <input type="text" name="search" placeholder="Search name, email or city" value="<?php echo e($search); ?>">
