@@ -15,7 +15,8 @@ $photo    = "images/profile.jpg";
 $about = "I am a Computer Science student at CMR Institute of Technology, Bengaluru, exploring software
 development and AI. I am the Treasurer of IEEE Women in Engineering CMRIT and Secretary of ACE Club CMRIT.
 I enjoy building full stack web applications, from the front end to the backend, database and deployment,
-and I believe in continuous learning while building practical and impactful solutions. I am open to
+and I have also worked with C++, Rust, machine learning and AWS. I was a National Finalist at PackEdge,
+Techfest IIT Bombay, and I believe in continuous learning while building practical and impactful solutions. I am open to
 internships and roles in Bengaluru (on-site, hybrid or remote).";
 
 // course, college, years, extra info
@@ -25,58 +26,97 @@ $education = [
 
 // skills in groups (no percentages)
 $skills = [
-    "Languages" => ["HTML", "CSS", "JavaScript", "TypeScript", "PHP", "Python", "Java", "SQL"],
-    "Frameworks and Libraries" => ["React", "Next.js", "Tailwind CSS", "Node.js", "Flask"],
-    "Backend and Databases" => ["Supabase", "PostgreSQL", "MySQL", "REST APIs", "Serverless Functions"],
-    "Tools and Deployment" => ["Git", "GitHub", "Vercel", "XAMPP", "VS Code"],
-    "Concepts" => ["Data Structures and Algorithms", "Responsive Design", "Form Validation", "Authentication"],
+    "Languages" => ["C++", "Python", "Java", "JavaScript", "TypeScript", "Rust", "PHP", "SQL", "HTML", "CSS"],
+    "Frameworks and Libraries" => ["ReactJS", "Next.js", "FastAPI", "Node.js", "Flask", "Tailwind CSS", "Plotly.js"],
+    "Data and Machine Learning" => ["NumPy", "Pandas", "scikit-learn", "TF-IDF", "Data Visualisation"],
+    "Databases" => ["PostgreSQL", "Supabase", "MySQL"],
+    "Cloud and Tools" => ["AWS EC2", "Vercel", "Git", "GitHub", "Linux", "XAMPP", "VS Code"],
+    "Concepts" => ["Data Structures and Algorithms", "Machine Learning", "REST APIs", "Socket Programming", "Responsive Design"],
 ];
 
-$soft_skills = ["Teamwork", "Communication", "Problem Solving", "Quick Learner"];
+$soft_skills = ["Leadership", "Teamwork", "Communication", "Problem Solving", "Quick Learner"];
 
-// title, description, tech used, link
+// title, description, tech used, link (can be empty), small badge (can be empty)
 $projects = [
+    [
+        "NAWI Test Report Automation System",
+        "Team project to automate test reports for Non-Automatic Weighing Instruments as per the OIML R76 legal
+        metrology standard. Built the React frontend and the compliance calculations that decide whether a
+        weighing scale passes or fails.",
+        "ReactJS, FastAPI, PostgreSQL, NumPy, Pandas",
+        "https://github.com/danpaul2/Null-Variance_SIH",
+        "SIH 2026",
+    ],
+    [
+        "Gravitational N-Body Particle Simulation",
+        "Simulated gravitational interaction between particles in C++ with a web canvas visualizer supporting play,
+        pause and timeline scrubbing. Deployed on AWS EC2: ported Windows socket code to POSIX and configured
+        Security Groups and server bind addresses.",
+        "C++, JavaScript, AWS EC2",
+        "",
+        "",
+    ],
+    [
+        "Stock Analytics Engine",
+        "Command-line tool with fetch, analyse, render and run commands computing SMA, EMA, Bollinger Bands,
+        RSI and MACD.",
+        "Rust, Clap, Plotly.js",
+        "",
+        "",
+    ],
+    [
+        "Fake News Detection",
+        "ML pipeline with TF-IDF features comparing four classifiers, plus an interactive dashboard with a
+        live predictor.",
+        "Python, scikit-learn, HTML, JavaScript",
+        "",
+        "",
+    ],
+    [
+        "Git Simulator - Interactive Learning Tool",
+        "Browser-based Git simulator with a live SVG commit graph and 13 guided lessons for beginners.",
+        "HTML, JavaScript, SVG",
+        "",
+        "",
+    ],
     [
         "The Fit Journal - Gym Planner",
         "Full stack gym planner with a dashboard, 7 day workout planner, library of 74 exercises, workout log,
-        progress charts (drawn with canvas) and a nutrition calculator. Backend is made with Vercel serverless functions.",
-        "HTML, CSS, JavaScript, Vercel Serverless, Node.js",
+        progress charts and a nutrition calculator. Backend is made with Vercel serverless functions.",
+        "HTML, CSS, JavaScript, Vercel Serverless",
         "https://github.com/ika10101/GYM-PLANNER-FSD-PROJECT-",
+        "",
     ],
     [
         "Nrithya Dhama - Dance Academy Website",
         "Website for a dance academy with an enquiry form, a student portal and an admin area to manage
-        enquiries, students, classes, attendance and announcements. Uses row level security in Supabase.",
+        enquiries, students, classes, attendance and announcements.",
         "Next.js, React, TypeScript, Supabase, Tailwind CSS",
         "https://github.com/ika10101/Entrepreneur-project-5sem",
+        "",
     ],
-    [
-        "Job Application Portal",
-        "Job application form with server side validation in PHP, resume upload, and an admin panel to search,
-        filter, change status and export applications as CSV.",
-        "PHP, HTML, CSS, Vercel",
-        "https://github.com/ika10101/WEB-LAB-PROJECTS",
-    ],
-    [
-        "Smart India Hackathon - NAWI Test Report Generator",
-        "Team Null-Variance. Web application that generates test reports for Non-Automatic Weighing Instruments
-        as per OIML R-76, with login, data entry, charts and PDF / Word report generation.",
-        "React, Vite, FastAPI, PostgreSQL, Docker",
-        "https://github.com/danpaul2/Null-Variance_SIH",
-    ],
+];
+
+// achievements and hackathons: title, event, highlight it or not
+$achievements = [
+    ["National Finalist", "PackEdge, Techfest, IIT Bombay", true],
+    ["Participant", "Aarohan, Techfest, IIT Bombay", false],
+    ["Participant", "Smart India Hackathon (SIH) 2026 - NAWI Test Report Automation System", false],
+    ["Participant", "InnovateX and InsightX, NextGen Convergence", false],
+    ["Participant", "CSE Department Hackathon, CMR Institute of Technology", false],
 ];
 
 // role, organisation, time, what I did (can be left empty)
 $experience = [
     [
         "Treasurer",
-        "IEEE Women in Engineering, CMRIT",
+        "IEEE WIE Society - CMR Institute of Technology, Bengaluru",
         "Nov 2026 - Present",
         "",
     ],
     [
         "Secretary",
-        "ACE Club, CMRIT",
+        "ACE Club - CMR Institute of Technology, Bengaluru",
         "Jul 2026 - Present",
         "",
     ],
@@ -161,6 +201,7 @@ foreach (explode(" ", $name) as $word) {
             <a href="#education">Education</a>
             <a href="#skills">Skills</a>
             <a href="#projects">Projects</a>
+            <a href="#achievements">Achievements</a>
             <a href="#contact" class="nav-btn">Hire Me</a>
         </div>
     </div>
@@ -213,7 +254,7 @@ foreach (explode(" ", $name) as $word) {
     </section>
 
     <section id="education">
-        <h2 class="title"><span>02.</span> Education &amp; Experience</h2>
+        <h2 class="title"><span>02.</span> Education &amp; Leadership</h2>
         <div class="two-columns">
             <div>
                 <h3 class="sub-title">Education</h3>
@@ -229,7 +270,7 @@ foreach (explode(" ", $name) as $word) {
                 </div>
             </div>
             <div>
-                <h3 class="sub-title">Experience</h3>
+                <h3 class="sub-title">Leadership and Activities</h3>
                 <div class="timeline">
                     <?php foreach ($experience as $e) { ?>
                     <div class="timeline-item">
@@ -277,20 +318,38 @@ foreach (explode(" ", $name) as $word) {
                     <span class="project-no"><?php echo str_pad($n++, 2, "0", STR_PAD_LEFT); ?></span>
                 </div>
                 <h3><?php echo $p[0]; ?></h3>
+                <?php if ($p[4] != "") { ?><span class="badge"><?php echo $p[4]; ?></span><?php } ?>
                 <p><?php echo $p[1]; ?></p>
                 <div class="chips">
                     <?php foreach (explode(",", $p[2]) as $t) { ?>
                         <span class="chip small"><?php echo trim($t); ?></span>
                     <?php } ?>
                 </div>
-                <a href="<?php echo $p[3]; ?>" target="_blank" class="code-link">View on GitHub &rarr;</a>
+                <?php if ($p[3] != "") { ?>
+                    <a href="<?php echo $p[3]; ?>" target="_blank" class="code-link">View on GitHub &rarr;</a>
+                <?php } ?>
+            </div>
+            <?php } ?>
+        </div>
+    </section>
+
+    <section id="achievements">
+        <h2 class="title"><span>05.</span> Achievements &amp; Hackathons</h2>
+        <div class="achievements">
+            <?php foreach ($achievements as $a) { ?>
+            <div class="achievement<?php echo $a[2] ? " highlight" : ""; ?>">
+                <span class="trophy"><?php echo $a[2] ? "&#9733;" : "&#10022;"; ?></span>
+                <div>
+                    <h4><?php echo $a[0]; ?></h4>
+                    <p><?php echo $a[1]; ?></p>
+                </div>
             </div>
             <?php } ?>
         </div>
     </section>
 
     <section id="contact">
-        <h2 class="title"><span>05.</span> Contact</h2>
+        <h2 class="title"><span>06.</span> Contact</h2>
         <div class="contact-grid">
             <div class="contact-info">
                 <h3>Let's talk!</h3>
