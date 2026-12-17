@@ -5,7 +5,7 @@ Made by Rishika Debnath
 1. **Resume Website** (`resume-website/`): my resume with education, skills, projects and a contact form.
 2. **Job Application Form** (`job-application-form/`): a job application form with validation, resume upload and an admin page.
 
-Made with HTML, CSS and PHP. Colour palette from [Color Hunt](https://colorhunt.co/palette/774d78af8eb1b7d0ccf1e3c4).
+Made with HTML, CSS and PHP. Colour palette from [Color Hunt](https://colorhunt.co/palette/fffad3ffdbb0ffccb8ffb1b1).
 
 ## How to run on localhost (XAMPP)
 

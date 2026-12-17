@@ -4,6 +4,7 @@
 
 $name     = "Rishika Debnath";
 $role     = "Computer Science Student | Web Developer";
+$tagline  = "I like making websites that look good and are easy to use.";
 $email    = "your.email@example.com";
 $phone    = "+91 00000 00000";
 $location = "Your City, India";
@@ -97,84 +98,102 @@ foreach (explode(" ", $name) as $word) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $name; ?> - Resume</title>
+    <title><?php echo $name; ?> | Resume</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav>
-    <span class="logo"><?php echo $name; ?></span>
-    <a href="#about">About</a>
-    <a href="#education">Education</a>
-    <a href="#skills">Skills</a>
-    <a href="#projects">Projects</a>
-    <a href="#contact">Contact</a>
+    <div class="nav-inner">
+        <a href="#home" class="logo"><?php echo $initials; ?><span>.</span></a>
+        <div class="links">
+            <a href="#about">About</a>
+            <a href="#education">Education</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact" class="nav-btn">Hire Me</a>
+        </div>
+    </div>
 </nav>
 
-<header>
-    <?php if (file_exists($photo)) { ?>
-        <img src="<?php echo $photo; ?>" alt="My photo" class="photo">
-    <?php } else { ?>
-        <div class="photo no-photo"><?php echo $initials; ?></div>
-    <?php } ?>
-    <h1><?php echo $name; ?></h1>
-    <p class="role"><?php echo $role; ?></p>
-    <p class="contact-info">
-        <?php echo $location; ?> |
-        <a href="mailto:<?php echo $email; ?>"><?php echo $email; ?></a> |
-        <?php echo $phone; ?>
-    </p>
-    <p>
-        <a class="button" href="<?php echo $github; ?>" target="_blank">GitHub</a>
-        <a class="button" href="<?php echo $linkedin; ?>" target="_blank">LinkedIn</a>
-    </p>
+<!-- top section -->
+<header id="home">
+    <div class="hero">
+        <div class="hero-text">
+            <p class="hello">Hi there, I'm</p>
+            <h1><?php echo $name; ?></h1>
+            <p class="role"><?php echo $role; ?></p>
+            <p class="short-about"><?php echo $tagline; ?></p>
+            <div class="hero-buttons">
+                <a href="#contact" class="btn">Contact Me</a>
+                <a href="#projects" class="btn btn-light">My Projects</a>
+            </div>
+            <div class="socials">
+                <a href="<?php echo $github; ?>" target="_blank">GitHub</a>
+                <a href="<?php echo $linkedin; ?>" target="_blank">LinkedIn</a>
+                <a href="mailto:<?php echo $email; ?>">Email</a>
+            </div>
+        </div>
+        <div class="hero-photo">
+            <div class="blob"></div>
+            <?php if (file_exists($photo)) { ?>
+                <img src="<?php echo $photo; ?>" alt="<?php echo $name; ?>" class="photo">
+            <?php } else { ?>
+                <div class="photo no-photo"><?php echo $initials; ?></div>
+            <?php } ?>
+        </div>
+    </div>
 </header>
 
-<div class="container">
+<main>
 
     <section id="about">
-        <h2>About Me</h2>
-        <p><?php echo $about; ?></p>
+        <h2 class="title"><span>01.</span> About Me</h2>
+        <div class="about-grid">
+            <div class="card">
+                <p><?php echo $about; ?></p>
+            </div>
+            <div class="card info-list">
+                <p><b>Name:</b> <?php echo $name; ?></p>
+                <p><b>Location:</b> <?php echo $location; ?></p>
+                <p><b>Email:</b> <a href="mailto:<?php echo $email; ?>"><?php echo $email; ?></a></p>
+                <p><b>Phone:</b> <?php echo $phone; ?></p>
+            </div>
+        </div>
     </section>
 
     <section id="education">
-        <h2>Education</h2>
-        <table>
-            <tr>
-                <th>Course</th>
-                <th>Institute</th>
-                <th>Year</th>
-                <th>Score</th>
-            </tr>
-            <?php foreach ($education as $row) { ?>
-            <tr>
-                <td><?php echo $row[0]; ?></td>
-                <td><?php echo $row[1]; ?></td>
-                <td><?php echo $row[2]; ?></td>
-                <td><?php echo $row[3]; ?></td>
-            </tr>
-            <?php } ?>
-        </table>
-    </section>
-
-    <section id="skills">
-        <h2>Skills</h2>
+        <h2 class="title"><span>02.</span> Education &amp; Experience</h2>
         <div class="two-columns">
             <div>
-                <?php foreach ($skills as $skill => $level) { ?>
-                    <p class="skill-name"><?php echo $skill; ?></p>
-                    <div class="bar"><div class="fill" style="width: <?php echo $level; ?>%"></div></div>
-                <?php } ?>
+                <h3 class="sub-title">Education</h3>
+                <div class="timeline">
+                    <?php foreach ($education as $row) { ?>
+                    <div class="timeline-item">
+                        <span class="year"><?php echo $row[2]; ?></span>
+                        <h4><?php echo $row[0]; ?></h4>
+                        <p><?php echo $row[1]; ?></p>
+                        <p class="score"><?php echo $row[3]; ?></p>
+                    </div>
+                    <?php } ?>
+                </div>
             </div>
             <div>
-                <h3>Tools I use</h3>
-                <ul>
-                    <?php foreach ($tools as $tool) { ?>
-                        <li><?php echo $tool; ?></li>
+                <h3 class="sub-title">Experience</h3>
+                <div class="timeline">
+                    <?php foreach ($experience as $e) { ?>
+                    <div class="timeline-item">
+                        <span class="year"><?php echo $e[2]; ?></span>
+                        <h4><?php echo $e[0]; ?></h4>
+                        <p><?php echo $e[1]; ?></p>
+                        <p class="desc"><?php echo $e[3]; ?></p>
+                    </div>
                     <?php } ?>
-                </ul>
-                <h3>Certificates</h3>
-                <ul>
+                </div>
+                <h3 class="sub-title">Certificates</h3>
+                <ul class="cert-list">
                     <?php foreach ($certificates as $c) { ?>
                         <li><?php echo $c; ?></li>
                     <?php } ?>
@@ -183,58 +202,96 @@ foreach (explode(" ", $name) as $word) {
         </div>
     </section>
 
-    <section id="projects">
-        <h2>Projects</h2>
-        <div class="cards">
-            <?php foreach ($projects as $p) { ?>
+    <section id="skills">
+        <h2 class="title"><span>03.</span> Skills</h2>
+        <div class="two-columns">
             <div class="card">
+                <h3 class="sub-title">Languages</h3>
+                <?php foreach ($skills as $skill => $level) { ?>
+                    <div class="skill">
+                        <div class="skill-top">
+                            <span><?php echo $skill; ?></span>
+                            <span><?php echo $level; ?>%</span>
+                        </div>
+                        <div class="bar"><div class="fill" style="width: <?php echo $level; ?>%"></div></div>
+                    </div>
+                <?php } ?>
+            </div>
+            <div class="card">
+                <h3 class="sub-title">Tools</h3>
+                <div class="chips">
+                    <?php foreach ($tools as $tool) { ?>
+                        <span class="chip"><?php echo $tool; ?></span>
+                    <?php } ?>
+                </div>
+                <h3 class="sub-title">Soft Skills</h3>
+                <div class="chips">
+                    <span class="chip">Teamwork</span>
+                    <span class="chip">Communication</span>
+                    <span class="chip">Problem Solving</span>
+                    <span class="chip">Quick Learner</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <h2 class="title"><span>04.</span> Projects</h2>
+        <div class="projects">
+            <?php $n = 1; foreach ($projects as $p) { ?>
+            <div class="project">
+                <div class="project-top">
+                    <span class="project-no"><?php echo str_pad($n++, 2, "0", STR_PAD_LEFT); ?></span>
+                </div>
                 <h3><?php echo $p[0]; ?></h3>
                 <p><?php echo $p[1]; ?></p>
-                <p class="small"><b>Made with:</b> <?php echo $p[2]; ?></p>
+                <div class="chips">
+                    <?php foreach (explode(",", $p[2]) as $t) { ?>
+                        <span class="chip small"><?php echo trim($t); ?></span>
+                    <?php } ?>
+                </div>
             </div>
             <?php } ?>
         </div>
     </section>
 
-    <section id="experience">
-        <h2>Experience</h2>
-        <?php foreach ($experience as $e) { ?>
-            <div class="job">
-                <h3><?php echo $e[0]; ?> - <?php echo $e[1]; ?></h3>
-                <p class="small"><?php echo $e[2]; ?></p>
-                <p><?php echo $e[3]; ?></p>
-            </div>
-        <?php } ?>
-    </section>
-
     <section id="contact">
-        <h2>Contact Me</h2>
+        <h2 class="title"><span>05.</span> Contact</h2>
+        <div class="contact-grid">
+            <div class="contact-info">
+                <h3>Let's talk!</h3>
+                <p>Have an internship, job or project in mind? Send me a message and I will reply as soon as I can.</p>
+                <p><b>Email</b><br><a href="mailto:<?php echo $email; ?>"><?php echo $email; ?></a></p>
+                <p><b>Phone</b><br><?php echo $phone; ?></p>
+                <p><b>Location</b><br><?php echo $location; ?></p>
+            </div>
 
-        <?php if ($sent) { ?>
-            <p class="success">Thank you! Your message has been sent.</p>
-        <?php } ?>
+            <form method="post" action="#contact" class="card">
+                <?php if ($sent) { ?>
+                    <p class="success">Thank you! Your message has been sent.</p>
+                <?php } ?>
 
-        <form method="post" action="#contact">
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" value="<?php echo htmlspecialchars($form_name); ?>" required>
-            <span class="error"><?php echo $errors["name"] ?? ""; ?></span>
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name" value="<?php echo htmlspecialchars($form_name); ?>" required>
+                <span class="error"><?php echo $errors["name"] ?? ""; ?></span>
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($form_email); ?>" required>
-            <span class="error"><?php echo $errors["email"] ?? ""; ?></span>
+                <label for="email">Your Email</label>
+                <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($form_email); ?>" required>
+                <span class="error"><?php echo $errors["email"] ?? ""; ?></span>
 
-            <label for="message">Message</label>
-            <textarea id="message" name="message" rows="5" required><?php echo htmlspecialchars($form_message); ?></textarea>
-            <span class="error"><?php echo $errors["message"] ?? ""; ?></span>
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" required><?php echo htmlspecialchars($form_message); ?></textarea>
+                <span class="error"><?php echo $errors["message"] ?? ""; ?></span>
 
-            <button type="submit">Send</button>
-        </form>
+                <button type="submit" class="btn">Send Message</button>
+            </form>
+        </div>
     </section>
 
-</div>
+</main>
 
 <footer>
-    <p>&copy; <?php echo date("Y") . " " . $name; ?></p>
+    <p>Designed and built by <?php echo $name; ?> &copy; <?php echo date("Y"); ?></p>
 </footer>
 
 </body>

@@ -148,13 +148,15 @@ function checked($value, $current)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Job Application Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div class="header">
+    <p class="tag">We are hiring!</p>
     <h1>Job Application Form</h1>
-    <p>Fill all the fields marked with <span class="star">*</span></p>
+    <p>Fill in your details below. It only takes about 5 minutes.<br>Fields marked with <span class="star">*</span> are required.</p>
 </div>
 
 <div class="box">
@@ -162,6 +164,7 @@ function checked($value, $current)
 <?php if ($done) { ?>
 
     <div class="thank-you">
+        <div class="tick">&#10003;</div>
         <h2>Thank you, <?php echo e($name); ?>!</h2>
         <p>Your application has been submitted successfully.</p>
         <p>Your application ID is <b><?php echo $id; ?></b>. Please save it for future reference.</p>
@@ -183,7 +186,7 @@ function checked($value, $current)
 
     <form method="post" action="index.php" enctype="multipart/form-data">
 
-        <h2>Personal Details</h2>
+        <h2><span class="step">1</span> Personal Details</h2>
 
         <label for="name">Full Name <span class="star">*</span></label>
         <input type="text" id="name" name="name" value="<?php echo e($name); ?>">
@@ -216,12 +219,14 @@ function checked($value, $current)
         </div>
 
         <label>Gender <span class="star">*</span></label>
+        <div class="pills">
         <label class="inline"><input type="radio" name="gender" value="Female" <?php echo checked("Female", $gender); ?>> Female</label>
         <label class="inline"><input type="radio" name="gender" value="Male" <?php echo checked("Male", $gender); ?>> Male</label>
         <label class="inline"><input type="radio" name="gender" value="Other" <?php echo checked("Other", $gender); ?>> Other</label>
+        </div>
         <?php show_error("gender"); ?>
 
-        <h2>Job Details</h2>
+        <h2><span class="step">2</span> Job Details</h2>
 
         <div class="row">
             <div>
@@ -242,12 +247,14 @@ function checked($value, $current)
         </div>
 
         <label>Job Type <span class="star">*</span></label>
+        <div class="pills">
         <?php foreach ($job_types as $t) { ?>
             <label class="inline"><input type="radio" name="job_type" value="<?php echo $t; ?>" <?php echo checked($t, $job_type); ?>> <?php echo $t; ?></label>
         <?php } ?>
+        </div>
         <?php show_error("job_type"); ?>
 
-        <h2>Education and Skills</h2>
+        <h2><span class="step">3</span> Education and Skills</h2>
 
         <div class="row">
             <div>
@@ -268,14 +275,14 @@ function checked($value, $current)
         </div>
 
         <label>Skills <span class="star">*</span></label>
-        <div class="checkboxes">
+        <div class="pills">
             <?php foreach ($all_skills as $s) { ?>
                 <label class="inline"><input type="checkbox" name="skills[]" value="<?php echo $s; ?>" <?php echo checked($s, $skills); ?>> <?php echo $s; ?></label>
             <?php } ?>
         </div>
         <?php show_error("skills"); ?>
 
-        <h2>Resume and Cover Letter</h2>
+        <h2><span class="step">4</span> Resume and Cover Letter</h2>
 
         <label for="resume">Upload Resume (PDF / DOC, max 2 MB) <span class="star">*</span></label>
         <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">

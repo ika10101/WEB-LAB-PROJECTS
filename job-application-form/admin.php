@@ -100,6 +100,7 @@ if (is_admin()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Job Applications</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -175,7 +176,18 @@ if (is_admin()) {
         <a href="admin.php">Clear</a>
     </form>
 
-    <p>Total applications: <b><?php echo count($applications); ?></b> | Showing: <b><?php echo count($shown); ?></b></p>
+    <div class="counts">
+        <div class="count-box"><b><?php echo count($applications); ?></b>Total</div>
+        <?php foreach ($statuses as $s) {
+            $c = 0;
+            foreach ($applications as $app) {
+                if ($app["status"] == $s) $c++;
+            } ?>
+            <div class="count-box"><b><?php echo $c; ?></b><?php echo $s; ?></div>
+        <?php } ?>
+    </div>
+
+    <p class="showing">Showing <?php echo count($shown); ?> of <?php echo count($applications); ?> applications</p>
 
     <?php if (count($shown) == 0) { ?>
         <p>No applications found.</p>

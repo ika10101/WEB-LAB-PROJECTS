@@ -4,19 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Web Lab Projects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: #F1E3C4;
-            color: #3b2a3c;
+            min-height: 100vh;
+            font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #FFFAD3, #FFDBB0 50%, #FFCCB8);
+            color: #4a2c2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             text-align: center;
         }
+        .tag {
+            display: inline-block;
+            background-color: #FFB1B1;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
         h1 {
-            background-color: #774D78;
-            color: #F1E3C4;
-            margin: 0;
-            padding: 30px;
+            font-size: 44px;
+            margin: 10px 0 5px;
+        }
+        .by {
+            color: #7a5a56;
+            margin-top: 0;
         }
         .projects {
             display: flex;
@@ -26,33 +41,58 @@
             margin: 40px 20px;
         }
         .projects a {
-            background-color: #B7D0CC;
-            border-bottom: 6px solid #AF8EB1;
-            width: 280px;
-            padding: 25px;
-            border-radius: 8px;
-            color: #3b2a3c;
+            background-color: white;
+            width: 300px;
+            padding: 30px 25px;
+            border-radius: 22px;
+            color: #4a2c2a;
             text-decoration: none;
+            box-shadow: 0 12px 30px rgba(217, 99, 110, 0.18);
+            border-bottom: 6px solid #FFB1B1;
+            transition: 0.3s;
         }
         .projects a:hover {
-            background-color: #AF8EB1;
-            color: white;
+            transform: translateY(-8px);
+        }
+        .number {
+            font-size: 42px;
+            font-weight: 700;
+            color: #FFB1B1;
+        }
+        .projects h2 {
+            margin: 5px 0;
+        }
+        .projects p {
+            color: #7a5a56;
+        }
+        .open {
+            display: inline-block;
+            margin-top: 10px;
+            color: #d9636e;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
-    <h1>Web Lab Projects</h1>
-    <p>Rishika Debnath</p>
+    <div>
+        <span class="tag">Web Lab</span>
+        <h1>My Web Lab Projects</h1>
+        <p class="by">by Rishika Debnath</p>
 
-    <div class="projects">
-        <a href="resume-website/">
-            <h2>1. Resume Website</h2>
-            <p>My resume with a contact form</p>
-        </a>
-        <a href="job-application-form/">
-            <h2>2. Job Application Form</h2>
-            <p>Form with validation, resume upload and admin page</p>
-        </a>
+        <div class="projects">
+            <a href="resume-website/">
+                <div class="number">01</div>
+                <h2>Resume Website</h2>
+                <p>My personal resume with education, skills, projects and a contact form.</p>
+                <span class="open">Open &rarr;</span>
+            </a>
+            <a href="job-application-form/">
+                <div class="number">02</div>
+                <h2>Job Application Form</h2>
+                <p>Application form with PHP validation, resume upload and an admin panel.</p>
+                <span class="open">Open &rarr;</span>
+            </a>
+        </div>
     </div>
 </body>
 </html>

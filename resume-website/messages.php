@@ -46,41 +46,49 @@ if ($logged_in && file_exists($file)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Messages</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav>
-    <span class="logo">Messages</span>
-    <a href="index.php">Back to resume</a>
-    <?php if ($logged_in) { ?><a href="?logout=1">Logout</a><?php } ?>
+    <div class="nav-inner">
+        <a href="index.php" class="logo">Messages<span>.</span></a>
+        <div class="links">
+            <a href="index.php">Back to resume</a>
+            <?php if ($logged_in) { ?><a href="?logout=1" class="nav-btn">Logout</a><?php } ?>
+        </div>
+    </div>
 </nav>
 
-<div class="container">
+<main>
 <?php if (!$logged_in) { ?>
     <section>
-        <h2>Login</h2>
-        <form method="post">
+        <h2 class="title">Login</h2>
+        <form method="post" class="card" style="max-width: 420px">
             <?php if ($wrong) { ?><p class="error">Wrong password</p><?php } ?>
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required>
-            <button type="submit">Login</button>
+            <button type="submit" class="btn">Login</button>
         </form>
     </section>
 <?php } else { ?>
     <section>
-        <h2>Messages (<?php echo count($messages); ?>)</h2>
+        <h2 class="title">Messages (<?php echo count($messages); ?>)</h2>
         <?php if (count($messages) == 0) { ?>
             <p>No messages yet.</p>
         <?php } ?>
+        <div class="timeline">
         <?php foreach ($messages as $m) { ?>
-            <div class="job">
-                <h3><?php echo htmlspecialchars($m[1]); ?></h3>
-                <p class="small"><?php echo htmlspecialchars($m[2]); ?> | <?php echo $m[0]; ?></p>
-                <p><?php echo nl2br(htmlspecialchars($m[3])); ?></p>
+            <div class="timeline-item">
+                <span class="year"><?php echo $m[0]; ?></span>
+                <h4><?php echo htmlspecialchars($m[1]); ?></h4>
+                <p><a href="mailto:<?php echo htmlspecialchars($m[2]); ?>"><?php echo htmlspecialchars($m[2]); ?></a></p>
+                <p style="color: var(--text)"><?php echo nl2br(htmlspecialchars($m[3])); ?></p>
             </div>
         <?php } ?>
+        </div>
     </section>
 <?php } ?>
-</div>
+</main>
 </body>
 </html>
