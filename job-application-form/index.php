@@ -1,297 +1,307 @@
 <?php
-require __DIR__ . '/lib.php';
+// Job Application Form
+include "functions.php";
 
 $errors = [];
-$v = [];            // values to re-fill the form with after an error
-$success = null;    // the saved application, after a successful submit
+$done = false;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!csrf_ok($_POST['csrf'] ?? null, $secret)) {
-        $errors['form'] = 'This form expired. Please submit it again.';
-        $v = $_POST;
-    } elseif (!empty($_POST['website'])) {
-        // Honeypot filled in: a bot. Show success, save nothing.
-        $success = ['reference' => make_reference(), 'first_name' => '', 'last_name' => '', 'bot' => true];
-    } elseif (empty($_POST) && empty($_FILES)) {
-        // PHP drops the whole request if it is bigger than post_max_size.
-        $errors['form'] = 'The upload was too large. Please attach a smaller resume.';
+// values typed by the user (so the form stays filled if there is an error)
+$name = $email = $phone = $dob = $gender = $city = $position = $job_type = "";
+$experience = $qualification = $college = $cover_letter = "";
+$skills = [];
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name          = trim($_POST["name"] ?? "");
+    $email         = trim($_POST["email"] ?? "");
+    $phone         = trim($_POST["phone"] ?? "");
+    $dob           = $_POST["dob"] ?? "";
+    $gender        = $_POST["gender"] ?? "";
+    $city          = trim($_POST["city"] ?? "");
+    $position      = $_POST["position"] ?? "";
+    $job_type      = $_POST["job_type"] ?? "";
+    $experience    = $_POST["experience"] ?? "";
+    $qualification = $_POST["qualification"] ?? "";
+    $college       = trim($_POST["college"] ?? "");
+    $skills        = $_POST["skills"] ?? [];
+    $cover_letter  = trim($_POST["cover_letter"] ?? "");
+
+    // ---- validation ----
+    if (!preg_match("/^[a-zA-Z .]{3,50}$/", $name)) {
+        $errors["name"] = "Enter your full name (only letters)";
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors["email"] = "Enter a valid email address";
+    }
+    if (!preg_match("/^[0-9]{10}$/", $phone)) {
+        $errors["phone"] = "Phone number must be 10 digits";
+    }
+    $birth_date = date_create($dob);
+    if ($dob == "" || !$birth_date) {
+        $errors["dob"] = "Enter your date of birth";
     } else {
-        [$data, $errors] = validate_application($_POST, $_FILES['resume'] ?? null);
-        $v = $_POST;
-        if (!$errors) {
-            $ref = make_reference();
-            $stored = store_resume($_FILES['resume'], $ref);
-            if (!$stored) {
-                $errors['form'] = 'Could not save your resume. Please try again.';
-            } else {
-                $app = $data;
-                $app['reference']       = $ref;
-                $app['submitted_at']    = date('Y-m-d H:i:s');
-                $app['skills']          = implode(', ', $data['skills']);
-                $app['resume_original'] = basename($_FILES['resume']['name']);
-                $app['resume_stored']   = $stored;
-                $app['status']          = 'New';
-                if (save_application($app)) {
-                    $success = $app;
-                } else {
-                    @unlink(UPLOAD_DIR . '/' . $stored);
-                    $errors['form'] = 'Could not save your application. Please try again.';
-                }
-            }
+        $age = date_diff($birth_date, date_create("today"))->y;
+        if ($age < 18 || $birth_date > date_create("today")) {
+            $errors["dob"] = "You must be at least 18 years old";
         }
     }
-    if ($errors && !isset($errors['form'])) $errors['form'] = 'Please fix the highlighted fields below.';
-}
-
-
-// ---------- Small template helpers ----------
-function val($k, $default = '') { global $v; return h($v[$k] ?? $default); }
-function err($k) { global $errors; return isset($errors[$k]) ? '<small class="error">' . h($errors[$k]) . '</small>' : ''; }
-function cls($k) { global $errors; return isset($errors[$k]) ? ' class="invalid"' : ''; }
-function checked($k, $value, $default = null) {
-    global $v;
-    if (!$v) return $value === $default ? ' checked' : '';
-    $cur = $v[$k] ?? null;
-    return (is_array($cur) ? in_array($value, $cur, true) : $cur === $value) ? ' checked' : '';
-}
-function options(array $list, $k) {
-    global $v;
-    $out = '';
-    foreach ($list as $o) {
-        $sel = ($v[$k] ?? '') === $o ? ' selected' : '';
-        $out .= '<option' . $sel . '>' . h($o) . '</option>';
+    if ($gender == "") {
+        $errors["gender"] = "Select your gender";
     }
-    return $out;
+    if ($city == "") {
+        $errors["city"] = "Enter your city";
+    }
+    if (!in_array($position, $positions)) {
+        $errors["position"] = "Select a position";
+    }
+    if (!in_array($job_type, $job_types)) {
+        $errors["job_type"] = "Select job type";
+    }
+    if (!is_numeric($experience) || $experience < 0 || $experience > 40) {
+        $errors["experience"] = "Enter experience in years (0 if fresher)";
+    }
+    if ($qualification == "") {
+        $errors["qualification"] = "Select your qualification";
+    }
+    if ($college == "") {
+        $errors["college"] = "Enter your college name";
+    }
+    $skills = array_intersect($skills, $all_skills);
+    if (count($skills) == 0) {
+        $errors["skills"] = "Select at least one skill";
+    }
+    if (strlen($cover_letter) < 30) {
+        $errors["cover_letter"] = "Write at least 30 characters";
+    }
+    if (!isset($_POST["agree"])) {
+        $errors["agree"] = "Please tick this box";
+    }
+
+    // resume file check
+    $resume = $_FILES["resume"] ?? null;
+    $ext = "";
+    if (!$resume || $resume["error"] == UPLOAD_ERR_NO_FILE) {
+        $errors["resume"] = "Please upload your resume";
+    } elseif ($resume["error"] != UPLOAD_ERR_OK || $resume["size"] > 2 * 1024 * 1024) {
+        $errors["resume"] = "File is too big (max 2 MB)";
+    } else {
+        $ext = strtolower(pathinfo($resume["name"], PATHINFO_EXTENSION));
+        if (!in_array($ext, ["pdf", "doc", "docx"])) {
+            $errors["resume"] = "Only PDF, DOC or DOCX files are allowed";
+        }
+    }
+
+    // ---- save if everything is ok ----
+    if (count($errors) == 0) {
+        $id = "APP" . date("ymd") . rand(1000, 9999);
+
+        // save the resume with a random name so nobody can guess it
+        $resume_file = $id . "_" . bin2hex(random_bytes(8)) . "." . $ext;
+        move_uploaded_file($resume["tmp_name"], upload_folder() . "/" . $resume_file);
+
+        add_application([
+            "id" => $id,
+            "date" => date("d-m-Y H:i"),
+            "name" => $name,
+            "email" => $email,
+            "phone" => $phone,
+            "dob" => $dob,
+            "gender" => $gender,
+            "city" => $city,
+            "position" => $position,
+            "job_type" => $job_type,
+            "experience" => $experience,
+            "qualification" => $qualification,
+            "college" => $college,
+            "skills" => implode(", ", $skills),
+            "cover_letter" => $cover_letter,
+            "resume_name" => basename($resume["name"]),
+            "resume_file" => $resume_file,
+            "status" => "New",
+        ]);
+        $done = true;
+    }
 }
-$today  = date('Y-m-d');
-$maxDob = date('Y-m-d', strtotime('-18 years'));
+
+// small helpers for the form
+function show_error($field)
+{
+    global $errors;
+    if (isset($errors[$field])) {
+        echo '<span class="error">' . $errors[$field] . '</span>';
+    }
+}
+function selected($value, $current)
+{
+    return $value == $current ? "selected" : "";
+}
+function checked($value, $current)
+{
+    if (is_array($current)) {
+        return in_array($value, $current) ? "checked" : "";
+    }
+    return $value == $current ? "checked" : "";
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Job Application Form | <?= h(COMPANY_NAME) ?></title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Form</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="banner">
-  <div class="wrap">
-    <p class="eyebrow"><?= h(COMPANY_NAME) ?></p>
+
+<div class="header">
     <h1>Job Application Form</h1>
-    <p>Fill in the form below. Fields marked <span class="req">*</span> are required.</p>
-  </div>
-</header>
+    <p>Fill all the fields marked with <span class="star">*</span></p>
+</div>
 
-<main class="wrap">
-<?php if ($success): ?>
-  <section class="success">
-    <div class="tick" aria-hidden="true">&#10003;</div>
-    <h2>Application submitted!</h2>
-    <p>Thank you<?= $success['first_name'] ? ', <strong>' . h($success['first_name'] . ' ' . $success['last_name']) . '</strong>' : '' ?>.
-       Your reference number is <strong><?= h($success['reference']) ?></strong>.</p>
-    <?php if (empty($success['bot'])): ?>
-      <p class="muted">We will contact you at <?= h($success['email']) ?>. Keep your reference number for any questions.</p>
-      <dl class="summary">
-        <dt>Name</dt><dd><?= h($success['first_name'] . ' ' . $success['last_name']) ?></dd>
-        <dt>Email</dt><dd><?= h($success['email']) ?></dd>
-        <dt>Phone</dt><dd><?= h($success['phone']) ?></dd>
-        <dt>City</dt><dd><?= h($success['city']) ?></dd>
-        <dt>Position</dt><dd><?= h($success['position']) ?></dd>
-        <dt>Type / mode</dt><dd><?= h($success['employment_type'] . ' · ' . $success['work_mode']) ?></dd>
-        <dt>Start date</dt><dd><?= h($success['start_date']) ?></dd>
-        <dt>Experience</dt><dd><?= h($success['experience']) ?> year(s)</dd>
-        <dt>Expected salary</dt><dd><?= $success['salary'] !== '' ? '₹' . h(number_format((int)$success['salary'])) : '—' ?></dd>
-        <dt>Education</dt><dd><?= h($success['education'] . ', ' . $success['institution']) ?></dd>
-        <dt>Skills</dt><dd><?= h($success['skills']) ?></dd>
-        <dt>Resume</dt><dd><?= h($success['resume_original']) ?></dd>
-        <dt>Submitted</dt><dd><?= h($success['submitted_at']) ?></dd>
-      </dl>
-    <?php endif; ?>
-    <div class="actions">
-      <a class="btn" href="index.php">Submit another application</a>
+<div class="box">
+
+<?php if ($done) { ?>
+
+    <div class="thank-you">
+        <h2>Thank you, <?php echo e($name); ?>!</h2>
+        <p>Your application has been submitted successfully.</p>
+        <p>Your application ID is <b><?php echo $id; ?></b>. Please save it for future reference.</p>
+        <table>
+            <tr><td>Position</td><td><?php echo e($position); ?> (<?php echo e($job_type); ?>)</td></tr>
+            <tr><td>Email</td><td><?php echo e($email); ?></td></tr>
+            <tr><td>Phone</td><td><?php echo e($phone); ?></td></tr>
+            <tr><td>Skills</td><td><?php echo e(implode(", ", $skills)); ?></td></tr>
+            <tr><td>Resume</td><td><?php echo e($resume["name"]); ?></td></tr>
+        </table>
+        <p><a href="index.php" class="button">Fill another form</a></p>
     </div>
-    <p class="muted">To keep a copy, press Ctrl + P and choose “Save as PDF”.</p>
-  </section>
-<?php else: ?>
 
-  <?php if (isset($errors['form'])): ?>
-    <p class="alert" role="alert"><?= h($errors['form']) ?></p>
-  <?php endif; ?>
+<?php } else { ?>
 
-  <form method="post" enctype="multipart/form-data" action="index.php">
-    <input type="hidden" name="csrf" value="<?= h(csrf_token($secret)) ?>">
-    <input type="hidden" name="MAX_FILE_SIZE" value="<?= MAX_RESUME_BYTES ?>">
-    <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <?php if (count($errors) > 0) { ?>
+        <p class="error-box">Please correct the errors below.</p>
+    <?php } ?>
 
-    <fieldset>
-      <legend>1. Personal details</legend>
-      <div class="grid">
-        <div class="field">
-          <label for="first_name">First name <span class="req">*</span></label>
-          <input id="first_name" name="first_name" type="text" required minlength="2" maxlength="50" autocomplete="given-name" value="<?= val('first_name') ?>"<?= cls('first_name') ?>>
-          <?= err('first_name') ?>
-        </div>
-        <div class="field">
-          <label for="last_name">Last name <span class="req">*</span></label>
-          <input id="last_name" name="last_name" type="text" required maxlength="50" autocomplete="family-name" value="<?= val('last_name') ?>"<?= cls('last_name') ?>>
-          <?= err('last_name') ?>
-        </div>
-        <div class="field">
-          <label for="email">Email <span class="req">*</span></label>
-          <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com" value="<?= val('email') ?>"<?= cls('email') ?>>
-          <?= err('email') ?>
-        </div>
-        <div class="field">
-          <label for="phone">Phone <span class="req">*</span></label>
-          <input id="phone" name="phone" type="tel" required pattern="\+?[0-9\s\-]{10,15}" title="10–15 digits, may start with +" autocomplete="tel" placeholder="+91 98765 43210" value="<?= val('phone') ?>"<?= cls('phone') ?>>
-          <?= err('phone') ?>
-        </div>
-        <div class="field">
-          <label for="dob">Date of birth <span class="req">*</span></label>
-          <input id="dob" name="dob" type="date" required min="1940-01-01" max="<?= $maxDob ?>" value="<?= val('dob') ?>"<?= cls('dob') ?>>
-          <?= err('dob') ?>
-        </div>
-        <div class="field">
-          <label for="city">City <span class="req">*</span></label>
-          <input id="city" name="city" type="text" required minlength="2" maxlength="60" autocomplete="address-level2" value="<?= val('city') ?>"<?= cls('city') ?>>
-          <?= err('city') ?>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label">Gender</span>
-        <div class="options">
-          <?php foreach (GENDERS as $g): ?>
-            <label><input type="radio" name="gender" value="<?= h($g) ?>"<?= checked('gender', $g, 'Prefer not to say') ?>> <?= h($g) ?></label>
-          <?php endforeach; ?>
-        </div>
-        <?= err('gender') ?>
-      </div>
-    </fieldset>
+    <form method="post" action="index.php" enctype="multipart/form-data">
 
-    <fieldset>
-      <legend>2. Position</legend>
-      <div class="grid">
-        <div class="field">
-          <label for="position">Position applying for <span class="req">*</span></label>
-          <select id="position" name="position" required<?= cls('position') ?>>
-            <option value="">-- Select a position --</option>
-            <?= options(POSITIONS, 'position') ?>
-          </select>
-          <?= err('position') ?>
-        </div>
-        <div class="field">
-          <label for="start_date">Earliest start date <span class="req">*</span></label>
-          <input id="start_date" name="start_date" type="date" required min="<?= $today ?>" value="<?= val('start_date') ?>"<?= cls('start_date') ?>>
-          <?= err('start_date') ?>
-        </div>
-        <div class="field">
-          <label for="experience">Years of experience <span class="req">*</span></label>
-          <input id="experience" name="experience" type="number" required min="0" max="50" step="0.5" value="<?= val('experience', '0') ?>"<?= cls('experience') ?>>
-          <?= err('experience') ?>
-        </div>
-        <div class="field">
-          <label for="salary">Expected salary (INR per year)</label>
-          <input id="salary" name="salary" type="number" min="0" step="1" placeholder="e.g. 600000" value="<?= val('salary') ?>"<?= cls('salary') ?>>
-          <?= err('salary') ?>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label">Employment type <span class="req">*</span></span>
-        <div class="options">
-          <?php foreach (EMPLOYMENT_TYPES as $i => $t): ?>
-            <label><input type="radio" name="employment_type" value="<?= h($t) ?>"<?= $i === 0 ? ' required' : '' ?><?= checked('employment_type', $t) ?>> <?= h($t) ?></label>
-          <?php endforeach; ?>
-        </div>
-        <?= err('employment_type') ?>
-      </div>
-      <div class="field">
-        <span class="label">Preferred work mode <span class="req">*</span></span>
-        <div class="options">
-          <?php foreach (WORK_MODES as $i => $m): ?>
-            <label><input type="radio" name="work_mode" value="<?= h($m) ?>"<?= $i === 0 ? ' required' : '' ?><?= checked('work_mode', $m) ?>> <?= h($m) ?></label>
-          <?php endforeach; ?>
-        </div>
-        <?= err('work_mode') ?>
-      </div>
-    </fieldset>
+        <h2>Personal Details</h2>
 
-    <fieldset>
-      <legend>3. Education &amp; skills</legend>
-      <div class="grid">
-        <div class="field">
-          <label for="education">Highest qualification <span class="req">*</span></label>
-          <select id="education" name="education" required<?= cls('education') ?>>
-            <option value="">-- Select --</option>
-            <?= options(QUALIFICATIONS, 'education') ?>
-          </select>
-          <?= err('education') ?>
-        </div>
-        <div class="field">
-          <label for="institution">College / University <span class="req">*</span></label>
-          <input id="institution" name="institution" type="text" required minlength="2" maxlength="120" value="<?= val('institution') ?>"<?= cls('institution') ?>>
-          <?= err('institution') ?>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label">Skills (choose at least one) <span class="req">*</span></span>
-        <div class="options checks">
-          <?php foreach (SKILLS as $sk): ?>
-            <label><input type="checkbox" name="skills[]" value="<?= h($sk) ?>"<?= checked('skills', $sk) ?>> <?= h($sk) ?></label>
-          <?php endforeach; ?>
-        </div>
-        <?= err('skills') ?>
-      </div>
-    </fieldset>
+        <label for="name">Full Name <span class="star">*</span></label>
+        <input type="text" id="name" name="name" value="<?php echo e($name); ?>">
+        <?php show_error("name"); ?>
 
-    <fieldset>
-      <legend>4. Resume &amp; cover letter</legend>
-      <div class="grid">
-        <div class="field">
-          <label for="resume">Upload resume (PDF, DOC, DOCX · max <?= MAX_RESUME_BYTES / 1024 / 1024 ?> MB) <span class="req">*</span></label>
-          <input id="resume" name="resume" type="file" required accept=".pdf,.doc,.docx"<?= cls('resume') ?>>
-          <?php if ($errors && !isset($errors['resume'])): ?><small class="hint">Please attach your resume again.</small><?php endif; ?>
-          <?= err('resume') ?>
+        <div class="row">
+            <div>
+                <label for="email">Email <span class="star">*</span></label>
+                <input type="email" id="email" name="email" value="<?php echo e($email); ?>">
+                <?php show_error("email"); ?>
+            </div>
+            <div>
+                <label for="phone">Phone Number <span class="star">*</span></label>
+                <input type="tel" id="phone" name="phone" maxlength="10" placeholder="10 digit number" value="<?php echo e($phone); ?>">
+                <?php show_error("phone"); ?>
+            </div>
         </div>
-        <div class="field">
-          <label for="portfolio">Portfolio / LinkedIn / GitHub</label>
-          <input id="portfolio" name="portfolio" type="url" placeholder="https://..." value="<?= val('portfolio') ?>"<?= cls('portfolio') ?>>
-          <?= err('portfolio') ?>
+
+        <div class="row">
+            <div>
+                <label for="dob">Date of Birth <span class="star">*</span></label>
+                <input type="date" id="dob" name="dob" value="<?php echo e($dob); ?>">
+                <?php show_error("dob"); ?>
+            </div>
+            <div>
+                <label for="city">City <span class="star">*</span></label>
+                <input type="text" id="city" name="city" value="<?php echo e($city); ?>">
+                <?php show_error("city"); ?>
+            </div>
         </div>
-      </div>
-      <div class="field">
-        <label for="cover_letter">Why do you want this role? <span class="req">*</span></label>
-        <textarea id="cover_letter" name="cover_letter" rows="6" required minlength="50" maxlength="2000"<?= cls('cover_letter') ?>><?= val('cover_letter') ?></textarea>
-        <small class="hint">Between 50 and 2000 characters.</small>
-        <?= err('cover_letter') ?>
-      </div>
-      <div class="field">
-        <label for="source">How did you hear about us?</label>
-        <select id="source" name="source"<?= cls('source') ?>>
-          <option value="">-- Select --</option>
-          <?= options(SOURCES, 'source') ?>
-        </select>
-        <?= err('source') ?>
-      </div>
-    </fieldset>
 
-    <fieldset>
-      <legend>5. Declaration</legend>
-      <div class="field">
-        <label class="consent"><input type="checkbox" name="consent" value="1" required<?= checked('consent', '1') ?>>
-          I confirm the information above is true and I agree that it may be stored and used to process my application. <span class="req">*</span></label>
-        <?= err('consent') ?>
-      </div>
-    </fieldset>
+        <label>Gender <span class="star">*</span></label>
+        <label class="inline"><input type="radio" name="gender" value="Female" <?php echo checked("Female", $gender); ?>> Female</label>
+        <label class="inline"><input type="radio" name="gender" value="Male" <?php echo checked("Male", $gender); ?>> Male</label>
+        <label class="inline"><input type="radio" name="gender" value="Other" <?php echo checked("Other", $gender); ?>> Other</label>
+        <?php show_error("gender"); ?>
 
-    <div class="actions">
-      <button type="reset" class="btn btn-ghost">Clear form</button>
-      <button type="submit" class="btn">Submit application</button>
-    </div>
-  </form>
-<?php endif; ?>
-</main>
+        <h2>Job Details</h2>
 
-<footer class="foot"><div class="wrap">&copy; <?= date('Y') ?> <?= h(COMPANY_NAME) ?>. All applications are kept confidential. · <a href="admin.php">Admin</a></div></footer>
+        <div class="row">
+            <div>
+                <label for="position">Position <span class="star">*</span></label>
+                <select id="position" name="position">
+                    <option value="">-- Select --</option>
+                    <?php foreach ($positions as $p) { ?>
+                        <option <?php echo selected($p, $position); ?>><?php echo $p; ?></option>
+                    <?php } ?>
+                </select>
+                <?php show_error("position"); ?>
+            </div>
+            <div>
+                <label for="experience">Experience (years) <span class="star">*</span></label>
+                <input type="number" id="experience" name="experience" min="0" max="40" value="<?php echo e($experience); ?>">
+                <?php show_error("experience"); ?>
+            </div>
+        </div>
+
+        <label>Job Type <span class="star">*</span></label>
+        <?php foreach ($job_types as $t) { ?>
+            <label class="inline"><input type="radio" name="job_type" value="<?php echo $t; ?>" <?php echo checked($t, $job_type); ?>> <?php echo $t; ?></label>
+        <?php } ?>
+        <?php show_error("job_type"); ?>
+
+        <h2>Education and Skills</h2>
+
+        <div class="row">
+            <div>
+                <label for="qualification">Highest Qualification <span class="star">*</span></label>
+                <select id="qualification" name="qualification">
+                    <option value="">-- Select --</option>
+                    <?php foreach (["12th Pass", "Diploma", "B.Tech / B.E.", "BCA / B.Sc", "M.Tech / MCA", "Other"] as $q) { ?>
+                        <option <?php echo selected($q, $qualification); ?>><?php echo $q; ?></option>
+                    <?php } ?>
+                </select>
+                <?php show_error("qualification"); ?>
+            </div>
+            <div>
+                <label for="college">College / University <span class="star">*</span></label>
+                <input type="text" id="college" name="college" value="<?php echo e($college); ?>">
+                <?php show_error("college"); ?>
+            </div>
+        </div>
+
+        <label>Skills <span class="star">*</span></label>
+        <div class="checkboxes">
+            <?php foreach ($all_skills as $s) { ?>
+                <label class="inline"><input type="checkbox" name="skills[]" value="<?php echo $s; ?>" <?php echo checked($s, $skills); ?>> <?php echo $s; ?></label>
+            <?php } ?>
+        </div>
+        <?php show_error("skills"); ?>
+
+        <h2>Resume and Cover Letter</h2>
+
+        <label for="resume">Upload Resume (PDF / DOC, max 2 MB) <span class="star">*</span></label>
+        <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+        <?php show_error("resume"); ?>
+
+        <label for="cover_letter">Why should we hire you? <span class="star">*</span></label>
+        <textarea id="cover_letter" name="cover_letter" rows="5"><?php echo e($cover_letter); ?></textarea>
+        <?php show_error("cover_letter"); ?>
+
+        <label class="inline agree">
+            <input type="checkbox" name="agree" <?php echo isset($_POST["agree"]) ? "checked" : ""; ?>>
+            I confirm that the above information is correct.
+        </label>
+        <?php show_error("agree"); ?>
+
+        <div class="buttons">
+            <button type="submit">Submit Application</button>
+            <button type="reset" class="grey">Reset</button>
+        </div>
+    </form>
+
+<?php } ?>
+
+</div>
+
+<p class="footer"><a href="admin.php">Admin login</a></p>
+
 </body>
 </html>

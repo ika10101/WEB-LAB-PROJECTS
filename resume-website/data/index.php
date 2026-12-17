@@ -1,1 +1,1 @@
-<?php http_response_code(404);
+<?php // nothing here

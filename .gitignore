@@ -1,8 +1,6 @@
-# Submitted data (personal information): never commit
+# form data, don't upload to github
 resume-website/data/messages.php
 job-application-form/data/applications.php
-job-application-form/data/*.tmp
-job-application-form/data/uploads/*
-!job-application-form/data/uploads/.htaccess
-!job-application-form/data/uploads/index.php
-.DS_Store
+job-application-form/uploads/*
+!job-application-form/uploads/.htaccess
+!job-application-form/uploads/index.php

@@ -1,253 +1,241 @@
 <?php
-require __DIR__ . '/config.php';
-require __DIR__ . '/security.php';
+// Resume website - Rishika Debnath
+// All my details are in this array, so I only have to change them here.
 
-function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+$name     = "Rishika Debnath";
+$role     = "Computer Science Student | Web Developer";
+$email    = "your.email@example.com";
+$phone    = "+91 00000 00000";
+$location = "Your City, India";
+$github   = "https://github.com/ika10101";
+$linkedin = "https://www.linkedin.com/in/your-profile";
+$photo    = "images/profile.jpg";
 
-$secret = app_secret(MESSAGES_PASSWORD);
-define('MESSAGES_FILE', data_dir(__DIR__, 'resume-data') . '/messages.php');
+$about = "I am a Computer Science student who likes building websites. Write a few lines here about
+what you study, what you like working on and what kind of internship or job you are looking for.";
 
-// ---------- Theme (light / dark) remembered in a cookie ----------
-if (isset($_GET['theme']) && in_array($_GET['theme'], ['light', 'dark'], true)) {
-    setcookie('theme', $_GET['theme'], time() + 31536000, '/');
-    $_COOKIE['theme'] = $_GET['theme'];
-}
-$theme = ($_COOKIE['theme'] ?? 'light') === 'dark' ? 'dark' : 'light';
+$education = [
+    ["B.Tech in Computer Science", "Your College Name", "2023 - 2027", "CGPA: 0.0"],
+    ["Class XII (Science)", "Your School Name", "2023", "Percentage: 0%"],
+    ["Class X", "Your School Name", "2021", "Percentage: 0%"],
+];
 
-// ---------- Project filter ----------
-$allTags = [];
-foreach ($profile['projects'] as $p) { $allTags = array_merge($allTags, $p['tags']); }
-$allTags = array_values(array_unique($allTags));
-$filter = $_GET['filter'] ?? 'all';
-if ($filter !== 'all' && !in_array($filter, $allTags, true)) { $filter = 'all'; }
+// skill => how good I am (out of 100)
+$skills = [
+    "HTML" => 90,
+    "CSS" => 85,
+    "PHP" => 75,
+    "JavaScript" => 70,
+    "C / C++" => 70,
+    "SQL" => 65,
+];
 
-// ---------- Contact form ----------
+$tools = ["VS Code", "Git and GitHub", "XAMPP", "MySQL", "Figma"];
+
+$projects = [
+    ["Resume Website", "My personal resume website made with PHP, HTML and CSS.", "PHP, HTML, CSS"],
+    ["Job Application Form", "A job application form with validation, resume upload and an admin page.", "PHP, HTML, CSS"],
+];
+
+$experience = [
+    ["Role / Position", "Company or Club Name", "Month 2025 - Month 2025", "What you did there in one or two lines."],
+];
+
+$certificates = ["Certificate name - where you got it from"];
+
+
+// ---------- contact form ----------
 $errors = [];
-$old = ['name' => '', 'email' => '', 'message' => ''];
+$sent = false;
+$form_name = $form_email = $form_message = "";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $old['name']    = trim($_POST['name'] ?? '');
-    $old['email']   = trim($_POST['email'] ?? '');
-    $old['message'] = trim($_POST['message'] ?? '');
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $form_name    = trim($_POST["name"]);
+    $form_email   = trim($_POST["email"]);
+    $form_message = trim($_POST["message"]);
 
-    if (!csrf_ok($_POST['csrf'] ?? null, $secret)) {
-        $errors['form'] = 'This form expired. Please send the message again.';
-    } elseif (!empty($_POST['website'])) {
-        // Honeypot filled in: a bot. Pretend success, save nothing.
-        header('Location: ?sent=1#contact');
-        exit;
-    } else {
-        if (mb_strlen($old['name']) < 2 || mb_strlen($old['name']) > 80) $errors['name'] = 'Please enter your name (2–80 characters).';
-        if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL))            $errors['email'] = 'Please enter a valid email address.';
-        if (mb_strlen($old['message']) < 10 || mb_strlen($old['message']) > 2000) $errors['message'] = 'Message must be 10–2000 characters.';
+    if (strlen($form_name) < 2) {
+        $errors["name"] = "Please enter your name";
+    }
+    if (!filter_var($form_email, FILTER_VALIDATE_EMAIL)) {
+        $errors["email"] = "Please enter a valid email";
+    }
+    if (strlen($form_message) < 10) {
+        $errors["message"] = "Message should be at least 10 characters";
+    }
 
-        if (!$errors) {
-            if (!file_exists(MESSAGES_FILE)) {
-                // The first line stops anyone from opening the data file in a browser.
-                file_put_contents(MESSAGES_FILE, "<?php http_response_code(404); exit; ?>\n");
-            }
-            $fh = fopen(MESSAGES_FILE, 'a');
-            if ($fh && flock($fh, LOCK_EX)) {
-                fputcsv($fh, [date('Y-m-d H:i:s'), $old['name'], $old['email'], str_replace(["\r\n", "\r"], "\n", $old['message'])], ',', '"', '');
-                flock($fh, LOCK_UN);
-                fclose($fh);
-                // Also try to email it (works only if the server has mail configured).
-                @mail($profile['email'], 'Resume website message from ' . $old['name'],
-                      $old['message'] . "\n\nFrom: {$old['name']} <{$old['email']}>");
-                header('Location: ?sent=1#contact');   // Post/Redirect/Get: no resubmit on refresh
-                exit;
-            }
-            $errors['form'] = 'Sorry, the message could not be saved. Please email me directly.';
+    if (count($errors) == 0) {
+        // save the message in a file (see messages.php to read them)
+        $folder = __DIR__ . "/data";
+        if (!is_writable($folder)) {
+            // vercel doesn't let us write files, so use the temp folder there
+            $folder = sys_get_temp_dir() . "/resume-data";
+            @mkdir($folder);
         }
+        $file = $folder . "/messages.php";
+        if (!file_exists($file)) {
+            // this first line stops anyone from opening the file in the browser
+            file_put_contents($file, "<?php exit; ?>\n");
+        }
+        $f = fopen($file, "a");
+        fputcsv($f, [date("d-m-Y H:i"), $form_name, $form_email, $form_message], ",", "\"", "");
+        fclose($f);
+
+        $sent = true;
+        $form_name = $form_email = $form_message = "";
     }
 }
-$sent = isset($_GET['sent']);
 
-// ---------- Helpers for the template ----------
-$initials = '';
-foreach (preg_split('/\s+/', trim($profile['name'])) as $part) { $initials .= mb_strtoupper(mb_substr($part, 0, 1)); }
-$initials = mb_substr($initials, 0, 2);
-$hasPhoto = is_file(__DIR__ . '/' . $profile['photo']);
-$otherTheme = $theme === 'dark' ? 'light' : 'dark';
-function link_with(array $params) {
-    $q = array_merge($_GET, $params);
-    unset($q['sent']);
-    return '?' . http_build_query($q);
+// first letters of my name, shown if there is no photo yet
+$initials = "";
+foreach (explode(" ", $name) as $word) {
+    $initials .= strtoupper($word[0]);
 }
 ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="<?= $theme ?>">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= h($profile['name']) ?> | Resume</title>
-  <meta name="description" content="Resume of <?= h($profile['name']) ?>, <?= h($profile['title']) ?>.">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo $name; ?> - Resume</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="site-header">
-  <nav class="nav container" aria-label="Main">
-    <a href="#top" class="brand"><?= h($profile['name']) ?></a>
-    <input type="checkbox" id="menu" class="menu-check">
-    <label for="menu" class="nav-toggle" aria-label="Menu">&#9776;</label>
-    <ul class="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#education">Education</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <a class="icon-btn" href="<?= h(link_with(['theme' => $otherTheme])) ?>" title="Switch to <?= $otherTheme ?> mode"><?= $theme === 'dark' ? '&#9728;' : '&#9790;' ?></a>
-  </nav>
+
+<nav>
+    <span class="logo"><?php echo $name; ?></span>
+    <a href="#about">About</a>
+    <a href="#education">Education</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+</nav>
+
+<header>
+    <?php if (file_exists($photo)) { ?>
+        <img src="<?php echo $photo; ?>" alt="My photo" class="photo">
+    <?php } else { ?>
+        <div class="photo no-photo"><?php echo $initials; ?></div>
+    <?php } ?>
+    <h1><?php echo $name; ?></h1>
+    <p class="role"><?php echo $role; ?></p>
+    <p class="contact-info">
+        <?php echo $location; ?> |
+        <a href="mailto:<?php echo $email; ?>"><?php echo $email; ?></a> |
+        <?php echo $phone; ?>
+    </p>
+    <p>
+        <a class="button" href="<?php echo $github; ?>" target="_blank">GitHub</a>
+        <a class="button" href="<?php echo $linkedin; ?>" target="_blank">LinkedIn</a>
+    </p>
 </header>
 
-<main id="top">
-  <section class="hero container">
-    <?php if ($hasPhoto): ?>
-      <img class="avatar" src="<?= h($profile['photo']) ?>" alt="Photo of <?= h($profile['name']) ?>">
-    <?php else: ?>
-      <div class="avatar initials" aria-hidden="true"><?= h($initials) ?></div>
-    <?php endif; ?>
-    <div>
-      <p class="eyebrow">Hello, I'm</p>
-      <h1><?= h($profile['name']) ?></h1>
-      <p class="role"><?= h($profile['title']) ?></p>
-      <ul class="contact-line">
-        <li>&#128205; <?= h($profile['location']) ?></li>
-        <li>&#9993; <a href="mailto:<?= h($profile['email']) ?>"><?= h($profile['email']) ?></a></li>
-        <li>&#128222; <a href="tel:<?= h(preg_replace('/[^0-9+]/', '', $profile['phone'])) ?>"><?= h($profile['phone']) ?></a></li>
-        <?php if ($profile['github']): ?><li>&#128279; <a href="<?= h($profile['github']) ?>" target="_blank" rel="noopener">GitHub</a></li><?php endif; ?>
-        <?php if ($profile['linkedin']): ?><li>&#128279; <a href="<?= h($profile['linkedin']) ?>" target="_blank" rel="noopener">LinkedIn</a></li><?php endif; ?>
-      </ul>
-      <div class="hero-buttons">
-        <a href="#contact" class="btn">Contact me</a>
-        <a href="#projects" class="btn btn-outline">See my work</a>
-      </div>
-      <p class="print-tip">Tip: press <kbd>Ctrl</kbd> + <kbd>P</kbd> and choose “Save as PDF” to download this resume.</p>
-    </div>
-  </section>
+<div class="container">
 
-  <section id="about" class="section container">
-    <h2>About Me</h2>
-    <p><?= nl2br(h($profile['about'])) ?></p>
-    <div class="stats">
-      <?php foreach ($profile['stats'] as $label => $value): ?>
-        <div class="stat"><span class="stat-num"><?= h($value) ?></span><span><?= h($label) ?></span></div>
-      <?php endforeach; ?>
-    </div>
-  </section>
+    <section id="about">
+        <h2>About Me</h2>
+        <p><?php echo $about; ?></p>
+    </section>
 
-  <section id="skills" class="section container">
-    <h2>Skills</h2>
-    <div class="skills-grid">
-      <div class="card">
-        <h3>Languages</h3>
-        <?php foreach ($profile['skills'] as $skill => $pct): $pct = max(0, min(100, (int)$pct)); ?>
-          <div class="skill">
-            <span><?= h($skill) ?> <small class="muted"><?= $pct ?>%</small></span>
-            <div class="bar"><i style="width: <?= $pct ?>%"></i></div>
-          </div>
-        <?php endforeach; ?>
-      </div>
-      <div class="card">
-        <h3>Tools</h3>
-        <ul class="tags"><?php foreach ($profile['tools'] as $t): ?><li><?= h($t) ?></li><?php endforeach; ?></ul>
-        <h3>Soft skills</h3>
-        <ul class="tags"><?php foreach ($profile['soft_skills'] as $t): ?><li><?= h($t) ?></li><?php endforeach; ?></ul>
-      </div>
-    </div>
-  </section>
+    <section id="education">
+        <h2>Education</h2>
+        <table>
+            <tr>
+                <th>Course</th>
+                <th>Institute</th>
+                <th>Year</th>
+                <th>Score</th>
+            </tr>
+            <?php foreach ($education as $row) { ?>
+            <tr>
+                <td><?php echo $row[0]; ?></td>
+                <td><?php echo $row[1]; ?></td>
+                <td><?php echo $row[2]; ?></td>
+                <td><?php echo $row[3]; ?></td>
+            </tr>
+            <?php } ?>
+        </table>
+    </section>
 
-  <section id="experience" class="section container">
-    <h2>Experience</h2>
-    <ol class="timeline">
-      <?php foreach ($profile['experience'] as $job): ?>
-        <li>
-          <div class="time"><?= h($job['period']) ?></div>
-          <h3><?= h($job['role']) ?> &middot; <?= h($job['org']) ?></h3>
-          <ul><?php foreach ($job['points'] as $pt): ?><li><?= h($pt) ?></li><?php endforeach; ?></ul>
-        </li>
-      <?php endforeach; ?>
-    </ol>
-  </section>
-
-  <section id="projects" class="section container">
-    <h2>Projects</h2>
-    <div class="filter" aria-label="Filter projects">
-      <a class="chip<?= $filter === 'all' ? ' active' : '' ?>" href="<?= h(link_with(['filter' => 'all'])) ?>#projects">All</a>
-      <?php foreach ($allTags as $tag): ?>
-        <a class="chip<?= $filter === $tag ? ' active' : '' ?>" href="<?= h(link_with(['filter' => $tag])) ?>#projects"><?= h(ucfirst($tag)) ?></a>
-      <?php endforeach; ?>
-    </div>
-    <div class="projects-grid">
-      <?php foreach ($profile['projects'] as $p): if ($filter !== 'all' && !in_array($filter, $p['tags'], true)) continue; ?>
-        <article class="card project">
-          <h3><?= h($p['title']) ?></h3>
-          <p><?= h($p['desc']) ?></p>
-          <ul class="tags small"><?php foreach ($p['tech'] as $t): ?><li><?= h($t) ?></li><?php endforeach; ?></ul>
-          <?php if (!empty($p['link'])): ?><a href="<?= h($p['link']) ?>" target="_blank" rel="noopener">View project &rarr;</a><?php endif; ?>
-        </article>
-      <?php endforeach; ?>
-    </div>
-  </section>
-
-  <section id="education" class="section container">
-    <h2>Education</h2>
-    <div class="edu-grid">
-      <?php foreach ($profile['education'] as $e): ?>
-        <div class="card">
-          <h3><?= h($e['degree']) ?></h3>
-          <p class="muted"><?= h($e['school']) ?> &middot; <?= h($e['period']) ?></p>
-          <p><?= h($e['details']) ?></p>
+    <section id="skills">
+        <h2>Skills</h2>
+        <div class="two-columns">
+            <div>
+                <?php foreach ($skills as $skill => $level) { ?>
+                    <p class="skill-name"><?php echo $skill; ?></p>
+                    <div class="bar"><div class="fill" style="width: <?php echo $level; ?>%"></div></div>
+                <?php } ?>
+            </div>
+            <div>
+                <h3>Tools I use</h3>
+                <ul>
+                    <?php foreach ($tools as $tool) { ?>
+                        <li><?php echo $tool; ?></li>
+                    <?php } ?>
+                </ul>
+                <h3>Certificates</h3>
+                <ul>
+                    <?php foreach ($certificates as $c) { ?>
+                        <li><?php echo $c; ?></li>
+                    <?php } ?>
+                </ul>
+            </div>
         </div>
-      <?php endforeach; ?>
-      <?php if ($profile['certifications']): ?>
-        <div class="card">
-          <h3>Certifications</h3>
-          <ul><?php foreach ($profile['certifications'] as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
+    </section>
+
+    <section id="projects">
+        <h2>Projects</h2>
+        <div class="cards">
+            <?php foreach ($projects as $p) { ?>
+            <div class="card">
+                <h3><?php echo $p[0]; ?></h3>
+                <p><?php echo $p[1]; ?></p>
+                <p class="small"><b>Made with:</b> <?php echo $p[2]; ?></p>
+            </div>
+            <?php } ?>
         </div>
-      <?php endif; ?>
-    </div>
-  </section>
+    </section>
 
-  <section id="contact" class="section container">
-    <h2>Contact</h2>
-    <p>Have an opportunity or a question? Send me a message.</p>
-    <?php if ($sent): ?>
-      <p class="alert success">Thank you! Your message has been sent. I will get back to you soon.</p>
-    <?php endif; ?>
-    <?php if (isset($errors['form'])): ?>
-      <p class="alert error-box"><?= h($errors['form']) ?></p>
-    <?php endif; ?>
-    <form method="post" action="#contact" class="card contact-form">
-      <input type="hidden" name="csrf" value="<?= h(csrf_token($secret)) ?>">
-      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="field">
-        <label for="c-name">Name</label>
-        <input id="c-name" name="name" type="text" required minlength="2" maxlength="80" value="<?= h($old['name']) ?>" class="<?= isset($errors['name']) ? 'invalid' : '' ?>">
-        <small class="error"><?= h($errors['name'] ?? '') ?></small>
-      </div>
-      <div class="field">
-        <label for="c-email">Email</label>
-        <input id="c-email" name="email" type="email" required maxlength="120" value="<?= h($old['email']) ?>" class="<?= isset($errors['email']) ? 'invalid' : '' ?>">
-        <small class="error"><?= h($errors['email'] ?? '') ?></small>
-      </div>
-      <div class="field full">
-        <label for="c-msg">Message</label>
-        <textarea id="c-msg" name="message" rows="5" required minlength="10" maxlength="2000" class="<?= isset($errors['message']) ? 'invalid' : '' ?>"><?= h($old['message']) ?></textarea>
-        <small class="error"><?= h($errors['message'] ?? '') ?></small>
-      </div>
-      <button type="submit" class="btn">Send message</button>
-    </form>
-  </section>
-</main>
+    <section id="experience">
+        <h2>Experience</h2>
+        <?php foreach ($experience as $e) { ?>
+            <div class="job">
+                <h3><?php echo $e[0]; ?> - <?php echo $e[1]; ?></h3>
+                <p class="small"><?php echo $e[2]; ?></p>
+                <p><?php echo $e[3]; ?></p>
+            </div>
+        <?php } ?>
+    </section>
 
-<footer class="site-footer">
-  <div class="container">
-    <p>&copy; <?= date('Y') ?> <?= h($profile['name']) ?></p>
-    <a href="#top">Back to top &uarr;</a>
-  </div>
+    <section id="contact">
+        <h2>Contact Me</h2>
+
+        <?php if ($sent) { ?>
+            <p class="success">Thank you! Your message has been sent.</p>
+        <?php } ?>
+
+        <form method="post" action="#contact">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" value="<?php echo htmlspecialchars($form_name); ?>" required>
+            <span class="error"><?php echo $errors["name"] ?? ""; ?></span>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($form_email); ?>" required>
+            <span class="error"><?php echo $errors["email"] ?? ""; ?></span>
+
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required><?php echo htmlspecialchars($form_message); ?></textarea>
+            <span class="error"><?php echo $errors["message"] ?? ""; ?></span>
+
+            <button type="submit">Send</button>
+        </form>
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; <?php echo date("Y") . " " . $name; ?></p>
 </footer>
+
 </body>
 </html>
