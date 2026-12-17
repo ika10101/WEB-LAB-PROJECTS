@@ -208,8 +208,7 @@ The default password for both is **`change-me`**. Change it before you put the s
 ## Author
 
 **Rishika Debnath**
-B.Tech Computer Science, CMR Institute of Technology, Bengaluru
 
 - GitHub: [ika10101](https://github.com/ika10101)
 - LinkedIn: [Rishika Debnath](https://www.linkedin.com/in/rishika-debnath-09766731b)
-- Email: rishika.cse24@cmrit.ac.in
+- Email: ika.debnath@gmail.com
