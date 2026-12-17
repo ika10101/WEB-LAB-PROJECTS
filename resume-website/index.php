@@ -3,46 +3,84 @@
 // All my details are in this array, so I only have to change them here.
 
 $name     = "Rishika Debnath";
-$role     = "Computer Science Student | Web Developer";
-$tagline  = "I like making websites that look good and are easy to use.";
-$email    = "your.email@example.com";
-$phone    = "+91 00000 00000";
-$location = "Your City, India";
+$role     = "Computer Science Student | Full Stack Web Developer";
+$tagline  = "I build full stack websites and like turning ideas into things people can actually use.";
+$email    = "rishika.cse24@cmrit.ac.in";
+$location = "Bengaluru, India";
+$college  = "CMR Institute of Technology";
 $github   = "https://github.com/ika10101";
-$linkedin = "https://www.linkedin.com/in/your-profile";
+$linkedin = "https://www.linkedin.com/in/rishika-debnath-09766731b";
 $photo    = "images/profile.jpg";
 
-$about = "I am a Computer Science student who likes building websites. Write a few lines here about
-what you study, what you like working on and what kind of internship or job you are looking for.";
+$about = "I am a Computer Science and Engineering student at CMR Institute of Technology, Bengaluru.
+I enjoy building full stack web applications, from the design and front end to the backend, database
+and deployment. I have built a gym planner with serverless APIs, a website with a student portal and admin
+dashboard for a dance academy, and PHP projects for my web lab. I also enjoy solving DSA problems at
+hackathons. I am looking for internships where I can learn and work on real products.";
 
+// course, college, years, extra info
 $education = [
-    ["B.Tech in Computer Science", "Your College Name", "2023 - 2027", "CGPA: 0.0"],
-    ["Class XII (Science)", "Your School Name", "2023", "Percentage: 0%"],
-    ["Class X", "Your School Name", "2021", "Percentage: 0%"],
+    ["B.E. in Computer Science and Engineering", "CMR Institute of Technology, Bengaluru", "2024 - 2028", "Currently in 5th semester"],
 ];
 
-// skill => how good I am (out of 100)
+// skills in groups (no percentages)
 $skills = [
-    "HTML" => 90,
-    "CSS" => 85,
-    "PHP" => 75,
-    "JavaScript" => 70,
-    "C / C++" => 70,
-    "SQL" => 65,
+    "Languages" => ["HTML", "CSS", "JavaScript", "TypeScript", "PHP", "Python", "Java", "SQL"],
+    "Frameworks and Libraries" => ["React", "Next.js", "Tailwind CSS", "Node.js", "Flask"],
+    "Backend and Databases" => ["Supabase", "PostgreSQL", "MySQL", "REST APIs", "Serverless Functions"],
+    "Tools and Deployment" => ["Git", "GitHub", "Vercel", "XAMPP", "VS Code"],
+    "Concepts" => ["Data Structures and Algorithms", "Responsive Design", "Form Validation", "Authentication"],
 ];
 
-$tools = ["VS Code", "Git and GitHub", "XAMPP", "MySQL", "Figma"];
+$soft_skills = ["Teamwork", "Communication", "Problem Solving", "Quick Learner"];
 
+// title, description, tech used, link
 $projects = [
-    ["Resume Website", "My personal resume website made with PHP, HTML and CSS.", "PHP, HTML, CSS"],
-    ["Job Application Form", "A job application form with validation, resume upload and an admin page.", "PHP, HTML, CSS"],
+    [
+        "The Fit Journal - Gym Planner",
+        "Full stack gym planner with a dashboard, 7 day workout planner, library of 74 exercises, workout log,
+        progress charts (drawn with canvas) and a nutrition calculator. Backend is made with Vercel serverless functions.",
+        "HTML, CSS, JavaScript, Vercel Serverless, Node.js",
+        "https://github.com/ika10101/GYM-PLANNER-FSD-PROJECT-",
+    ],
+    [
+        "Nrithya Dhama - Dance Academy Website",
+        "Website for a dance academy with an enquiry form, a student portal and an admin area to manage
+        enquiries, students, classes, attendance and announcements. Uses row level security in Supabase.",
+        "Next.js, React, TypeScript, Supabase, Tailwind CSS",
+        "https://github.com/ika10101/Entrepreneur-project-5sem",
+    ],
+    [
+        "Job Application Portal",
+        "Job application form with server side validation in PHP, resume upload, and an admin panel to search,
+        filter, change status and export applications as CSV.",
+        "PHP, HTML, CSS, Vercel",
+        "https://github.com/ika10101/WEB-LAB-PROJECTS",
+    ],
+    [
+        "DSA Hackathon Solutions",
+        "Solved 4 problems at the CSE department hackathon: maze with keys and doors (BFS with bitmask),
+        closest pair of points (divide and conquer), budget traveller (DP) and exam timetable scheduling (graph colouring).",
+        "Python, Java",
+        "https://github.com/ika10101/CSE-DEPT-Hackathon-",
+    ],
 ];
 
+// role, organisation, time, what I did
 $experience = [
-    ["Role / Position", "Company or Club Name", "Month 2025 - Month 2025", "What you did there in one or two lines."],
+    [
+        "Team Member - Team Null-Variance",
+        "Smart India Hackathon",
+        "2026",
+        "Worked with my team on software that generates test reports for non-automatic weighing instruments as per OIML R-76.",
+    ],
+    [
+        "Participant",
+        "CSE Department Hackathon, CMRIT",
+        "2026",
+        "Solved algorithm problems on graphs, dynamic programming and scheduling in Python and Java.",
+    ],
 ];
-
-$certificates = ["Certificate name - where you got it from"];
 
 
 // ---------- contact form ----------
@@ -97,6 +135,15 @@ foreach (explode(" ", $name) as $word) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php
+    // folder address of this page, so images, links and forms work
+    // even when the url doesn't end with a /
+    $base = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
+    if (substr($base, -1) != "/") {
+        $base = substr($base, -4) == ".php" ? rtrim(dirname($base), "/") . "/" : $base . "/";
+    }
+    ?>
+    <base href="<?php echo htmlspecialchars($base); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $name; ?> | Resume</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -160,7 +207,7 @@ foreach (explode(" ", $name) as $word) {
                 <p><b>Name:</b> <?php echo $name; ?></p>
                 <p><b>Location:</b> <?php echo $location; ?></p>
                 <p><b>Email:</b> <a href="mailto:<?php echo $email; ?>"><?php echo $email; ?></a></p>
-                <p><b>Phone:</b> <?php echo $phone; ?></p>
+                <p><b>College:</b> <?php echo $college; ?></p>
             </div>
         </div>
     </section>
@@ -193,44 +240,29 @@ foreach (explode(" ", $name) as $word) {
                     </div>
                     <?php } ?>
                 </div>
-                <h3 class="sub-title">Certificates</h3>
-                <ul class="cert-list">
-                    <?php foreach ($certificates as $c) { ?>
-                        <li><?php echo $c; ?></li>
-                    <?php } ?>
-                </ul>
             </div>
         </div>
     </section>
 
     <section id="skills">
         <h2 class="title"><span>03.</span> Skills</h2>
-        <div class="two-columns">
+        <div class="skills-grid">
+            <?php foreach ($skills as $group => $list) { ?>
             <div class="card">
-                <h3 class="sub-title">Languages</h3>
-                <?php foreach ($skills as $skill => $level) { ?>
-                    <div class="skill">
-                        <div class="skill-top">
-                            <span><?php echo $skill; ?></span>
-                            <span><?php echo $level; ?>%</span>
-                        </div>
-                        <div class="bar"><div class="fill" style="width: <?php echo $level; ?>%"></div></div>
-                    </div>
-                <?php } ?>
-            </div>
-            <div class="card">
-                <h3 class="sub-title">Tools</h3>
+                <h3 class="sub-title"><?php echo $group; ?></h3>
                 <div class="chips">
-                    <?php foreach ($tools as $tool) { ?>
-                        <span class="chip"><?php echo $tool; ?></span>
+                    <?php foreach ($list as $skill) { ?>
+                        <span class="chip"><?php echo $skill; ?></span>
                     <?php } ?>
                 </div>
+            </div>
+            <?php } ?>
+            <div class="card">
                 <h3 class="sub-title">Soft Skills</h3>
                 <div class="chips">
-                    <span class="chip">Teamwork</span>
-                    <span class="chip">Communication</span>
-                    <span class="chip">Problem Solving</span>
-                    <span class="chip">Quick Learner</span>
+                    <?php foreach ($soft_skills as $skill) { ?>
+                        <span class="chip"><?php echo $skill; ?></span>
+                    <?php } ?>
                 </div>
             </div>
         </div>
@@ -251,6 +283,7 @@ foreach (explode(" ", $name) as $word) {
                         <span class="chip small"><?php echo trim($t); ?></span>
                     <?php } ?>
                 </div>
+                <a href="<?php echo $p[3]; ?>" target="_blank" class="code-link">View on GitHub &rarr;</a>
             </div>
             <?php } ?>
         </div>
@@ -263,7 +296,6 @@ foreach (explode(" ", $name) as $word) {
                 <h3>Let's talk!</h3>
                 <p>Have an internship, job or project in mind? Send me a message and I will reply as soon as I can.</p>
                 <p><b>Email</b><br><a href="mailto:<?php echo $email; ?>"><?php echo $email; ?></a></p>
-                <p><b>Phone</b><br><?php echo $phone; ?></p>
                 <p><b>Location</b><br><?php echo $location; ?></p>
             </div>
 

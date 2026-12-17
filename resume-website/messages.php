@@ -44,6 +44,15 @@ if ($logged_in && file_exists($file)) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php
+    // folder address of this page, so images, links and forms work
+    // even when the url doesn't end with a /
+    $base = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
+    if (substr($base, -1) != "/") {
+        $base = substr($base, -4) == ".php" ? rtrim(dirname($base), "/") . "/" : $base . "/";
+    }
+    ?>
+    <base href="<?php echo htmlspecialchars($base); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Messages</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">

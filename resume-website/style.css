@@ -193,6 +193,7 @@ h1 {
     height: 290px;
     border-radius: 50%;
     object-fit: cover;
+    object-position: 45% 35%;
     border: 8px solid var(--cream);
     box-shadow: 0 15px 35px rgba(74, 44, 42, 0.2);
 }
@@ -391,6 +392,16 @@ section {
     border: none;
 }
 
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+}
+
+.skills-grid .chips {
+    margin-bottom: 0;
+}
+
 /* projects */
 .projects {
     display: grid;
@@ -399,6 +410,8 @@ section {
 }
 
 .project {
+    display: flex;
+    flex-direction: column;
     background-color: white;
     border-radius: 18px;
     padding: 25px;
@@ -425,6 +438,16 @@ section {
 .project p {
     color: var(--light-text);
     margin-bottom: 15px;
+    flex-grow: 1;
+}
+
+.code-link {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.code-link:hover {
+    text-decoration: underline;
 }
 
 /* contact */
