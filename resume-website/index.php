@@ -3,8 +3,8 @@
 // All my details are in this array, so I only have to change them here.
 
 $name     = "Rishika Debnath";
-$role     = "Computer Science Student | Full Stack Web Developer";
-$tagline  = "I build full stack websites and like turning ideas into things people can actually use.";
+$role     = "Computer Science Student | Software Development and AI";
+$tagline  = "Exploring software development and AI, motivated by hands-on projects, continuous learning and real-world impact.";
 $email    = "rishika.cse24@cmrit.ac.in";
 $location = "Bengaluru, India";
 $college  = "CMR Institute of Technology";
@@ -12,15 +12,15 @@ $github   = "https://github.com/ika10101";
 $linkedin = "https://www.linkedin.com/in/rishika-debnath-09766731b";
 $photo    = "images/profile.jpg";
 
-$about = "I am a Computer Science and Engineering student at CMR Institute of Technology, Bengaluru.
-I enjoy building full stack web applications, from the design and front end to the backend, database
-and deployment. I have built a gym planner with serverless APIs, a website with a student portal and admin
-dashboard for a dance academy, and PHP projects for my web lab. I also enjoy solving DSA problems at
-hackathons. I am looking for internships where I can learn and work on real products.";
+$about = "I am a Computer Science student at CMR Institute of Technology, Bengaluru, exploring software
+development and AI. I am the Treasurer of IEEE Women in Engineering CMRIT and Secretary of ACE Club CMRIT.
+I enjoy building full stack web applications, from the front end to the backend, database and deployment,
+and I believe in continuous learning while building practical and impactful solutions. I am open to
+internships and roles in Bengaluru (on-site, hybrid or remote).";
 
 // course, college, years, extra info
 $education = [
-    ["B.E. in Computer Science and Engineering", "CMR Institute of Technology, Bengaluru", "2024 - 2028", "Currently in 5th semester"],
+    ["Bachelor of Technology (B.Tech), Computer Science", "CMR Institute of Technology, Bengaluru", "Sep 2024 - Aug 2028", "Currently in 5th semester"],
 ];
 
 // skills in groups (no percentages)
@@ -58,27 +58,27 @@ $projects = [
         "https://github.com/ika10101/WEB-LAB-PROJECTS",
     ],
     [
-        "DSA Hackathon Solutions",
-        "Solved 4 problems at the CSE department hackathon: maze with keys and doors (BFS with bitmask),
-        closest pair of points (divide and conquer), budget traveller (DP) and exam timetable scheduling (graph colouring).",
-        "Python, Java",
-        "https://github.com/ika10101/CSE-DEPT-Hackathon-",
+        "Smart India Hackathon - NAWI Test Report Generator",
+        "Team Null-Variance. Web application that generates test reports for Non-Automatic Weighing Instruments
+        as per OIML R-76, with login, data entry, charts and PDF / Word report generation.",
+        "React, Vite, FastAPI, PostgreSQL, Docker",
+        "https://github.com/danpaul2/Null-Variance_SIH",
     ],
 ];
 
-// role, organisation, time, what I did
+// role, organisation, time, what I did (can be left empty)
 $experience = [
     [
-        "Team Member - Team Null-Variance",
-        "Smart India Hackathon",
-        "2026",
-        "Worked with my team on software that generates test reports for non-automatic weighing instruments as per OIML R-76.",
+        "Treasurer",
+        "IEEE Women in Engineering, CMRIT",
+        "Nov 2026 - Present",
+        "",
     ],
     [
-        "Participant",
-        "CSE Department Hackathon, CMRIT",
-        "2026",
-        "Solved algorithm problems on graphs, dynamic programming and scheduling in Python and Java.",
+        "Secretary",
+        "ACE Club, CMRIT",
+        "Jul 2026 - Present",
+        "",
     ],
 ];
 
@@ -236,7 +236,7 @@ foreach (explode(" ", $name) as $word) {
                         <span class="year"><?php echo $e[2]; ?></span>
                         <h4><?php echo $e[0]; ?></h4>
                         <p><?php echo $e[1]; ?></p>
-                        <p class="desc"><?php echo $e[3]; ?></p>
+                        <?php if ($e[3] != "") { ?><p class="desc"><?php echo $e[3]; ?></p><?php } ?>
                     </div>
                     <?php } ?>
                 </div>
